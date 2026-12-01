@@ -1,39 +1,37 @@
 :root {
-  --bg: #fbf6ee;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --text: #2b211a;
-  --muted: #5e5046;
-  --accent: #9a4a1c;
-  --accent-text: #ffffff;
-  --border: #e4d8c8;
-  --focus: #1f5fbf;
-  --radius: 14px;
+  --text: #0a0a0a;
+  --muted: #474747;
+  --rule: #0a0a0a;
+  --hairline: #d4d4d4;
+  --neon: #ff2e93; /* hot pink: fills and accents only, never text on white */
+  --on-neon: #0a0a0a;
+  --focus: #ff2e93;
+  --font-display: 'Instrument Serif', 'Times New Roman', serif;
+  --font-body: 'Source Serif 4 Variable', Georgia, serif;
   --tap: 48px;
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #1f1a16;
-    --surface: #2a231e;
-    --text: #f5ece1;
-    --muted: #c9b9a8;
-    --accent: #f0a36d;
-    --accent-text: #1f1a16;
-    --border: #43382f;
-    --focus: #8cb4ff;
+    --bg: #0a0a0a;
+    --surface: #0a0a0a;
+    --text: #fafafa;
+    --muted: #b8b8b8;
+    --rule: #fafafa;
+    --hairline: #333333;
   }
 }
 
 :root[data-theme='dark'] {
-  --bg: #1f1a16;
-  --surface: #2a231e;
-  --text: #f5ece1;
-  --muted: #c9b9a8;
-  --accent: #f0a36d;
-  --accent-text: #1f1a16;
-  --border: #43382f;
-  --focus: #8cb4ff;
+  --bg: #0a0a0a;
+  --surface: #0a0a0a;
+  --text: #fafafa;
+  --muted: #b8b8b8;
+  --rule: #fafafa;
+  --hairline: #333333;
 }
 
 *,
@@ -51,57 +49,90 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
+  font-family: var(--font-body);
+  line-height: 1.55;
 }
 
 :focus-visible {
   outline: 3px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--neon);
+  color: var(--on-neon);
 }
 
 .page {
   max-width: 40rem;
   margin: 0 auto;
-  padding: 0 16px 48px;
+  padding: 0 16px 56px;
 }
 
 .site-header {
-  padding: 16px 0;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 24px;
+  padding: 20px 0 12px;
+  border-bottom: 3px solid var(--rule);
+  margin-bottom: 32px;
 }
 
 .wordmark {
   margin: 0;
-  font-weight: 700;
-  color: var(--accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.9rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.wordmark-dot {
+  color: var(--neon);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 h1 {
-  font-size: 1.75rem;
-  line-height: 1.2;
-  margin: 0 0 12px;
+  font-size: clamp(2.6rem, 11vw, 3.6rem);
+  line-height: 1.02;
+  margin: 0 0 20px;
 }
 
 h2 {
-  font-size: 1.3rem;
-  margin: 32px 0 12px;
+  font-size: 1.9rem;
+  line-height: 1.1;
+  margin: 48px 0 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
 }
 
 h3 {
-  font-size: 1.05rem;
+  font-size: 1.45rem;
+  line-height: 1.15;
   margin: 0 0 4px;
 }
 
 .lede {
-  margin: 0 0 12px;
+  margin: 0 0 20px;
+  font-size: 1.05rem;
 }
 
 .principle {
   margin: 0;
-  color: var(--muted);
+  font-family: var(--font-display);
   font-style: italic;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+mark {
+  background: linear-gradient(transparent 62%, var(--neon) 62%, var(--neon) 92%, transparent 92%);
+  color: inherit;
+  padding: 0 2px;
 }
 
 .steps {
@@ -109,32 +140,30 @@ h3 {
   counter-reset: step;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 12px;
 }
 
 .steps li {
   counter-increment: step;
   position: relative;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px 16px 16px 64px;
+  padding: 20px 0 20px 60px;
+  border-bottom: 1px solid var(--hairline);
 }
 
 .steps li::before {
   content: counter(step);
   position: absolute;
-  left: 16px;
-  top: 16px;
-  width: 32px;
-  height: 32px;
+  left: 0;
+  top: 20px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--neon);
+  color: var(--on-neon);
   display: grid;
   place-items: center;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  line-height: 1;
 }
 
 .steps p {

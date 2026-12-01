@@ -21,7 +21,9 @@ export default function App() {
   return (
     <div className="page">
       <header className="site-header">
-        <p className="wordmark">Small Bake</p>
+        <p className="wordmark">
+          Small Bake<span className="wordmark-dot" aria-hidden="true">.</span>
+        </p>
       </header>
       <main id="main">
         <h1>Small cakes, baked in your air fryer</h1>
@@ -29,7 +31,9 @@ export default function App() {
           Bring a recipe you love. We’ll scale it to a small tin and give you a starting time and
           temperature you can trust.
         </p>
-        <p className="principle">Experiment with the flavours, not the baking.</p>
+        <p className="principle">
+          Experiment with the <mark>flavours</mark>, not the baking.
+        </p>
 
         <section aria-labelledby="how-heading">
           <h2 id="how-heading">How it works</h2>
