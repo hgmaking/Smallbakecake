@@ -29,6 +29,8 @@ export interface ScaleInput {
   ingredients: Ingredient[];
   /** The tin the recipe was written for. Defaults to a 20cm round tin. */
   sourceTin?: Tin;
+  /** How many of the source tin the recipe uses, e.g. 2 for a sandwich cake. Defaults to 1. */
+  sourceTinCount?: number;
   targetTin: Tin;
   /** Egg size the recipe was written for. Defaults to medium. */
   recipeEggSize?: EggSize;
@@ -68,7 +70,7 @@ export interface ScaleResult {
 export function scaleRecipe(input: ScaleInput): ScaleResult {
   const sourceTin = input.sourceTin ?? DEFAULT_SOURCE_TIN;
   const recipeEggSize = input.recipeEggSize ?? DEFAULT_RECIPE_EGG_SIZE;
-  const sourceArea = baseAreaCm2(sourceTin);
+  const sourceArea = baseAreaCm2(sourceTin) * (input.sourceTinCount ?? 1);
   const targetArea = baseAreaCm2(input.targetTin);
 
   const eggCount = input.ingredients

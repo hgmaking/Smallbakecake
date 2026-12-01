@@ -27,3 +27,8 @@ Status: **Agreed** — 2026-12-01. Implements [PRD.md](PRD.md).
 | Hand-scaled amounts for the three tins (15cm round, 10cm round, 10×10×15cm loaf) | Step 2 |
 | Recorded bakes for a sponge in the 15cm tin and a loaf, with times and temperatures | Step 3 |
 | Ninja Double Stack drawer internal width, length and height; models for the starter list | Step 4 |
+
+## Decisions made while building
+
+- **Recipe reader (step 5):** uses Claude (`claude-opus-5-5`, low effort) through one server function, `api/parse-recipe.ts`, for pasted text, links and photos. Answers come back in a fixed structure. If Claude declines a request on a safety check, the API retries on a fallback model (`fallbacks: "default"`). Links use the page's built-in recipe data where there is any, and refuse local and private addresses. Every recipe goes through the "Check the ingredients we found" screen.
+- **Hosting:** not chosen yet. The server function uses standard web requests, so it runs on most serverless hosts.

@@ -1,19 +1,26 @@
 import { useState } from 'react';
+import { type ParsedRecipe } from './recipe/schema';
 import { AirFryerScreen, type ChosenAirFryer } from './screens/AirFryerScreen';
+import { CheckScreen, type CheckedRecipe } from './screens/CheckScreen';
 import { HomeScreen } from './screens/HomeScreen';
-import { SummaryScreen } from './screens/SummaryScreen';
+import { RecipeScreen } from './screens/RecipeScreen';
+import { ScaledScreen } from './screens/ScaledScreen';
 import { TinScreen, type ChosenTin } from './screens/TinScreen';
 
-type Screen = 'home' | 'airfryer' | 'tin' | 'summary';
+type Screen = 'home' | 'airfryer' | 'tin' | 'recipe' | 'check' | 'scaled';
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('home');
   const [airFryer, setAirFryer] = useState<ChosenAirFryer | null>(null);
   const [tin, setTin] = useState<ChosenTin | null>(null);
+  const [parsed, setParsed] = useState<ParsedRecipe | null>(null);
+  const [checked, setChecked] = useState<CheckedRecipe | null>(null);
 
   function startAgain() {
     setAirFryer(null);
     setTin(null);
+    setParsed(null);
+    setChecked(null);
     setScreen('home');
   }
 
@@ -41,15 +48,35 @@ export default function App() {
             onBack={() => setScreen('airfryer')}
             onContinue={(chosen) => {
               setTin(chosen);
-              setScreen('summary');
+              setScreen('recipe');
             }}
           />
         )}
-        {screen === 'summary' && airFryer && tin && (
-          <SummaryScreen
+        {screen === 'recipe' && (
+          <RecipeScreen
+            onBack={() => setScreen('tin')}
+            onRead={(recipe) => {
+              setParsed(recipe);
+              setScreen('check');
+            }}
+          />
+        )}
+        {screen === 'check' && parsed && (
+          <CheckScreen
+            recipe={parsed}
+            onBack={() => setScreen('recipe')}
+            onConfirm={(recipe) => {
+              setChecked(recipe);
+              setScreen('scaled');
+            }}
+          />
+        )}
+        {screen === 'scaled' && airFryer && tin && checked && (
+          <ScaledScreen
             airFryer={airFryer}
             tin={tin}
-            onBack={() => setScreen('tin')}
+            recipe={checked}
+            onBack={() => setScreen('check')}
             onStartAgain={startAgain}
           />
         )}

@@ -44,8 +44,7 @@ describe('Air fryer and tin flow', () => {
     await expectAccessible(container);
 
     click(/continue/i);
-    expect(screen.getByRole('heading', { level: 1, name: /your recipe/i })).toBeInTheDocument();
-    expect(screen.getByText(/15cm \(6in\) round/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /your recipe/i })).toHaveFocus();
   });
 
   it('accepts measurements in inches', () => {
@@ -107,6 +106,107 @@ describe('Air fryer and tin flow', () => {
     await expectAccessible(container);
 
     click(/use this size\s*: 1lb loaf tin/i);
-    expect(screen.getByText(/1lb loaf tin \(about 17 × 10.5cm\) \(to buy\)/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /your recipe/i })).toBeInTheDocument();
+  });
+});
+
+describe('Recipe flow', () => {
+  const parsed = {
+    isRecipe: true,
+    title: 'Victoria sponge',
+    ingredients: [
+      { name: 'butter', quantity: 225, unit: 'g', originalText: '225g butter' },
+      { name: 'caster sugar', quantity: 225, unit: 'g', originalText: '225g caster sugar' },
+      { name: 'eggs', quantity: 4, unit: 'egg', originalText: '4 eggs' },
+      { name: 'self-raising flour', quantity: 225, unit: 'g', originalText: '225g SR flour' },
+      { name: 'icing sugar, to dust', quantity: null, unit: null, originalText: 'icing sugar, to dust' },
+    ],
+    sourceTin: { shape: 'round', diameterCm: 20, sideCm: null, lengthCm: null, widthCm: null, count: 1 },
+    eggSize: 'medium',
+    ovenTemperatureC: 180,
+    fanOven: false,
+    bakeMinutes: 25,
+    method: ['Cream the butter and sugar.'],
+    conversions: ['Converted 8oz to 225g'],
+  };
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  async function goToRecipe() {
+    render(<App />);
+    click(/start/i);
+    choose(/choose my model/i);
+    choose(/ninja double stack pro/i);
+    click(/continue/i);
+    choose(/yes, i have a tin/i);
+    choose(/^round$/i);
+    type(/diameter/i, '15');
+    type(/depth/i, '7');
+    click(/check it fits/i);
+    click(/continue/i);
+  }
+
+  it('reads a pasted recipe, lets the baker check it, then scales it', async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ ok: true, recipe: parsed })));
+    vi.stubGlobal('fetch', fetchMock);
+    await goToRecipe();
+
+    choose(/paste the recipe/i);
+    type(/^recipe$/i, '225g butter, 225g caster sugar, 4 eggs, 225g SR flour. 20cm tin.');
+    click(/read my recipe/i);
+
+    expect(await screen.findByRole('heading', { level: 1, name: /check the ingredients/i })).toBeInTheDocument();
+    expect(JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)).toMatchObject({ kind: 'text' });
+    expect(screen.getByText('Converted 8oz to 225g')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /amount of butter/i })).toHaveValue('225');
+
+    // The baker corrects a misread amount.
+    type(/amount of self-raising flour/i, '225');
+    click(/scale my recipe/i);
+
+    expect(screen.getByRole('heading', { level: 1, name: /victoria sponge/i })).toBeInTheDocument();
+    expect(screen.getByText('2 large eggs').closest('li')).toHaveTextContent(/^2 large eggs$/);
+    expect(screen.getAllByText('130g')).toHaveLength(3);
+    expect(screen.getByText('icing sugar, to dust')).toBeInTheDocument();
+
+    // Choosing medium eggs rescales the recipe.
+    choose(/^medium$/i);
+    expect(screen.getByText('2 medium eggs')).toBeInTheDocument();
+  });
+
+  it('shows the reader’s message when it can’t read a recipe', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ ok: false, message: 'That website didn’t let us read the recipe.' }))),
+    );
+    await goToRecipe();
+    choose(/website link/i);
+    type(/web address/i, 'https://example.co.uk/cake');
+    click(/read my recipe/i);
+    expect(await screen.findByText('That website didn’t let us read the recipe.')).toBeInTheDocument();
+  });
+
+  it('checks the input before sending anything', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await goToRecipe();
+    choose(/website link/i);
+    type(/web address/i, 'cake');
+    click(/read my recipe/i);
+    expect(screen.getByRole('textbox', { name: /web address/i })).toHaveAccessibleDescription(/https:\/\//);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('flags missing amounts on the check screen', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ok: true, recipe: parsed }))));
+    await goToRecipe();
+    choose(/paste the recipe/i);
+    type(/^recipe$/i, '225g butter, 225g caster sugar, 4 eggs, 225g SR flour.');
+    click(/read my recipe/i);
+    await screen.findByRole('heading', { level: 1, name: /check the ingredients/i });
+    type(/amount of butter/i, '');
+    click(/scale my recipe/i);
+    expect(screen.getByRole('textbox', { name: /amount of butter/i })).toHaveAccessibleDescription(/enter an amount/i);
+    await expectAccessible(document.body);
   });
 });

@@ -124,6 +124,14 @@ describe('scaleRecipe', () => {
   });
 });
 
+describe('recipes for more than one tin', () => {
+  it('counts both tins of a sandwich cake', () => {
+    const one = scaleRecipe({ ingredients: victoria4Eggs, targetTin: tin15 });
+    const two = scaleRecipe({ ingredients: victoria4Eggs, targetTin: tin15, sourceTinCount: 2 });
+    expect(two.idealFactor).toBeCloseTo(one.idealFactor / 2);
+  });
+});
+
 describe('owner’s hand-scaled bakes (to fill in)', () => {
   it.todo('15cm round Victoria sponge matches the hand-scaled amounts');
   it.todo('15cm round genoise matches the hand-scaled amounts');
