@@ -206,6 +206,7 @@ footer .wordmark { font-size: 1.5rem; color: var(--ink); }
   <div class="wrap">
     <p class="wordmark">Small Bake<span>.</span></p>
     <nav aria-label="Sections">
+      <a href="#watch">Watch</a>
       <a href="#how">How it works</a>
       <a href="#rules">The air fryer rules</a>
       <a href="#cheesecake">Basque cheesecake</a>
@@ -271,6 +272,325 @@ footer .wordmark { font-size: 1.5rem; color: var(--ink); }
         <div class="stat"><span class="num">1</span><span class="stat-u"> egg</span></div>
         <p>Eggs always stay whole. Everything else is scaled around them, so you never have to beat and halve one.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="block watch" id="watch">
+    <style>
+      .watch .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: clamp(32px, 6vw, 80px); align-items: center; }
+      .watch h2 { font-size: clamp(2.4rem, 5.4vw, 4rem); line-height: 1; margin-top: 10px; }
+      .watch h2 em { font-style: italic; }
+      .watch .lede { margin: 20px 0 0; max-width: 32rem; }
+      .watch .lede + .lede { color: var(--muted); }
+      .watch .sbr { max-width: 340px; }
+      @media (max-width: 900px) { .watch .wrap { grid-template-columns: minmax(0, 1fr); } }
+    </style>
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Watch it work · 45 seconds</p>
+        <h2>It does the <em>maths,</em> so you don’t guess.</h2>
+        <p class="lede">A 23cm recipe in a 15cm tin is <mark>× 0.43</mark> of everything. That’s 0.86 of an egg, 172.24g of sugar, and an oven temperature your air fryer has never heard of.</p>
+        <p class="lede">Small Bake works it all out, rounds it to amounts your scales can weigh, keeps the eggs whole, and turns the oven settings into air fryer ones.</p>
+      </div>
+<!-- Small Bake reel: vertical 9:16, self-contained. Every class is prefixed r- so it can sit inside any page. -->
+<style>
+.sbr { --r-paper: #ffffff; --r-ink: #0a0a0a; --r-neon: #ff2e93; --r-grey: #d4d4d4;
+  --r-display: 'Instrument Serif', 'Times New Roman', serif; --r-body: 'Source Serif 4', Georgia, serif;
+  display: grid; gap: 12px; width: 100%; max-width: 420px; justify-self: center; }
+.sbr * { box-sizing: border-box; }
+.r-screen { display: grid; place-items: center; }
+.r-screen:fullscreen { background: #000; }
+.r-stage { position: relative; width: 100%; aspect-ratio: 9 / 16; max-width: 100%; overflow: hidden; container-type: inline-size;
+  background: var(--r-paper); color: var(--r-ink); border: 3px solid currentColor; border-radius: 18px; }
+.r-screen:fullscreen .r-stage { width: min(100vw, 56.25vh); border: 0; border-radius: 0; }
+
+.r-scene { position: absolute; inset: 0; padding: 24cqw 8cqw 34cqw; display: flex; flex-direction: column; justify-content: center; gap: 4cqw;
+  opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s; background: var(--r-paper); color: var(--r-ink);
+  font-family: var(--r-body); line-height: 1.4; text-align: left; }
+.r-scene.r-on { opacity: 1; visibility: visible; transition: opacity .35s ease; }
+.r-scene.r-dark { background: var(--r-ink); color: var(--r-paper); }
+.r-scene.r-pink { background: var(--r-neon); color: var(--r-ink); }
+
+.r-eyebrow { font-size: 3.3cqw; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; margin: 0; }
+.r-huge { font-family: var(--r-display); font-weight: 400; font-size: 14.5cqw; line-height: .95; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.r-big { font-family: var(--r-display); font-weight: 400; font-size: 10cqw; line-height: 1; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.r-sub { font-size: 4.8cqw; margin: 0; }
+.r-num { font-variant-numeric: tabular-nums; }
+.r-hl { background: linear-gradient(var(--r-neon), var(--r-neon)) 0 88% / 100% 22% no-repeat; padding: 0 .08em; }
+.r-pinktext { color: var(--r-neon); }
+
+.r-a { opacity: 0; transform: translateY(4cqw); }
+.r-scene.r-on .r-a { animation: r-rise .6s cubic-bezier(.2,.8,.2,1) var(--d, 0ms) both; }
+@keyframes r-rise { from { opacity: 0; transform: translateY(4cqw); } to { opacity: 1; transform: none; } }
+.r-pop { opacity: 0; }
+.r-scene.r-on .r-pop { animation: r-pop .5s cubic-bezier(.3,1.6,.5,1) var(--d, 0ms) both; }
+@keyframes r-pop { from { opacity: 0; transform: scale(.4) rotate(-8deg); } to { opacity: 1; transform: scale(1) rotate(-4deg); } }
+
+.r-strike { position: relative; display: inline-block; }
+.r-strike::after { content: ""; position: absolute; left: -4%; right: -4%; top: 52%; height: .14em; background: var(--r-neon); transform: scaleX(0); transform-origin: left; }
+.r-scene.r-on .r-strike::after { animation: r-draw .35s ease-out var(--s, 0ms) forwards; }
+@keyframes r-draw { to { transform: scaleX(1); } }
+
+/* tins */
+.r-tins { width: 62cqw; height: 62cqw; overflow: visible; }
+.r-tins .r-outer { fill: none; stroke: var(--r-ink); stroke-width: 2.5; stroke-dasharray: 6 5; }
+.r-tins .r-inner { fill: var(--r-neon); transform-origin: 120px 120px; transform: scale(0); }
+.r-scene.r-on .r-tins .r-inner { animation: r-grow .9s cubic-bezier(.2,.8,.2,1) 900ms forwards; }
+@keyframes r-grow { to { transform: scale(1); } }
+.r-tins text { font-family: var(--r-body); font-size: 16px; font-weight: 700; fill: var(--r-ink); }
+
+/* maths chaos */
+.r-scrawl { position: absolute; font-size: 4.4cqw; white-space: nowrap; color: var(--r-paper); opacity: 0; font-variant-numeric: tabular-nums; }
+.r-scene.r-on .r-scrawl { animation: r-scrawl .4s ease-out var(--d) forwards; }
+@keyframes r-scrawl { from { opacity: 0; transform: rotate(var(--r)) scale(1.3); } to { opacity: .92; transform: rotate(var(--r)) scale(1); } }
+.r-chaos-q { position: absolute; left: 8cqw; right: 8cqw; bottom: 34cqw; }
+.r-scratch { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; }
+.r-scratch path { fill: none; stroke: var(--r-neon); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 3400; stroke-dashoffset: 3400; }
+.r-scene.r-on .r-scratch path { animation: r-scratch .7s ease-in 3300ms forwards; }
+@keyframes r-scratch { to { stroke-dashoffset: 0; } }
+
+.r-stamp { align-self: flex-start; border: 1cqw solid var(--r-ink); padding: 1cqw 4cqw 2.2cqw; font-family: var(--r-display); font-size: 24cqw; line-height: 1; background: var(--r-paper); }
+
+/* ingredients */
+.r-ing { display: grid; grid-template-columns: 1fr auto auto; column-gap: 5cqw; font-size: 5cqw; border-top: .8cqw solid var(--r-ink); }
+.r-ing > div { padding: 2.2cqw 0; border-bottom: 1px solid var(--r-grey); }
+.r-ing .r-old { color: #6a6a6a; text-align: right; }
+.r-ing .r-new { font-weight: 700; text-align: right; min-width: 16cqw; }
+
+/* eggs */
+.r-eggrow { display: grid; gap: 1cqw; font-family: var(--r-display); font-size: 11cqw; line-height: 1.05; }
+.r-egg-answer { align-self: flex-start; background: var(--r-ink); color: var(--r-paper); font-family: var(--r-display); font-size: 13cqw; line-height: 1.1; padding: 1cqw 4cqw 2.4cqw; }
+
+/* oven to air fryer */
+.r-panel { border: .8cqw solid currentColor; padding: 3.4cqw 4.4cqw; display: grid; gap: 1cqw; }
+.r-panel .r-lab { font-size: 3.3cqw; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+.r-panel .r-val { font-family: var(--r-display); font-size: 11cqw; line-height: 1; font-variant-numeric: tabular-nums; }
+.r-panel.r-after { background: var(--r-neon); border-color: var(--r-neon); color: var(--r-ink); }
+.r-arrow { font-family: var(--r-display); font-size: 11cqw; line-height: .6; padding-left: 4cqw; }
+
+/* depth */
+.r-depth { width: 52cqw; height: auto; overflow: visible; }
+.r-depth .r-batter { fill: var(--r-neon); transform-origin: 0 200px; transform: scaleY(0); }
+.r-scene.r-on .r-depth .r-batter { animation: r-fill 1.6s cubic-bezier(.3,.7,.3,1) 400ms forwards; }
+@keyframes r-fill { to { transform: scaleY(1); } }
+.r-depth text { font-family: var(--r-body); font-size: 14px; font-weight: 700; fill: var(--r-ink); }
+
+.r-wordmark { font-family: var(--r-display); font-style: italic; font-size: 24cqw; line-height: .9; margin: 0; }
+.r-wordmark span { color: var(--r-neon); }
+
+.r-bar { position: absolute; left: 0; bottom: 0; height: 1.2cqw; min-height: 4px; background: var(--r-neon); width: 0; z-index: 5; }
+
+.r-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+.r-btn { font: 600 15px var(--r-body); min-height: 44px; padding: 0 16px; border: 2px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+.r-btn.r-primary { background: var(--r-neon); color: #0a0a0a; border-color: var(--r-neon); }
+.r-btn:focus-visible { outline: 3px solid var(--r-neon); outline-offset: 3px; }
+
+.r-stage.r-paused *, .r-stage.r-paused *::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .r-a, .r-scene.r-on .r-a { animation: none !important; opacity: 1; transform: none; }
+  .r-pop, .r-scene.r-on .r-pop { animation: none !important; opacity: 1; transform: rotate(-4deg); }
+  .r-scene.r-on .r-strike::after { animation: none; transform: scaleX(1); }
+  .r-scene.r-on .r-scrawl { animation: none; opacity: .92; transform: rotate(var(--r)); }
+  .r-scene.r-on .r-scratch path, .r-scene.r-on .r-tins .r-inner, .r-scene.r-on .r-depth .r-batter { animation: none; stroke-dashoffset: 0; transform: none; }
+  .r-scene { transition: none; }
+}
+</style>
+
+<div class="sbr" id="sbr">
+  <div class="r-screen" id="sbr-screen">
+  <div class="r-stage" id="sbr-stage" role="region" aria-label="Small Bake reel: how Small Bake scales a recipe for your air fryer">
+
+    <section class="r-scene" data-ms="4200" data-label="The recipe">
+      <p class="r-eyebrow r-a" style="--d:100ms">Small Bake presents</p>
+      <h2 class="r-huge r-a" style="--d:300ms">You found the perfect cake.</h2>
+      <p class="r-sub r-a" style="--d:1300ms">Chocolate Guinness Cake. Written for a <span class="r-hl">23cm (9in) round tin</span> and a 160°C fan oven, 60 minutes.</p>
+    </section>
+
+    <section class="r-scene" data-ms="4600" data-label="Your tin">
+      <svg class="r-tins" viewBox="0 0 240 240" aria-hidden="true">
+        <circle class="r-outer" cx="120" cy="120" r="115"/>
+        <circle class="r-inner" cx="120" cy="120" r="75"/>
+        <text x="120" y="24" text-anchor="middle">23cm</text>
+        <text x="120" y="126" text-anchor="middle">15cm</text>
+      </svg>
+      <h2 class="r-big r-a" style="--d:200ms">But your air fryer only fits a <span class="r-hl">15cm tin.</span></h2>
+      <p class="r-sub r-a" style="--d:1800ms">Less than half the cake. Exactly how much less?</p>
+    </section>
+
+    <section class="r-scene r-dark" data-ms="5400" data-label="The maths">
+      <div class="r-scrawl" style="left:8cqw;top:24cqw;--r:-3deg;--d:150ms">π × 11.43² = 410.4 cm²</div>
+      <div class="r-scrawl" style="left:14cqw;top:34cqw;--r:3deg;--d:450ms">π × 7.5² = 176.7 cm²</div>
+      <div class="r-scrawl" style="left:6cqw;top:45cqw;--r:2deg;--d:750ms">176.7 ÷ 410.4 = 0.4306…</div>
+      <div class="r-scrawl" style="left:8cqw;top:56cqw;--r:-4deg;--d:1050ms">400g sugar × 0.4306 = 172.24g?</div>
+      <div class="r-scrawl" style="left:5cqw;top:67cqw;--r:-2deg;--d:1350ms">2 eggs × 0.4306 = 0.86 of an egg??</div>
+      <div class="r-scrawl" style="left:10cqw;top:78cqw;--r:4deg;--d:1650ms">2½ tsp bicarb × 0.43 = ?? tsp</div>
+      <div class="r-scrawl" style="left:8cqw;top:89cqw;--r:-3deg;--d:1950ms">160°C fan → air fryer = ?? °C</div>
+      <div class="r-scrawl" style="left:24cqw;top:99cqw;--r:5deg;--d:2200ms">60 min → ?? min</div>
+      <svg class="r-scratch" viewBox="0 0 900 1600" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M60 440 L840 520 L80 640 L820 720 L70 840 L850 930 L100 1020 L800 1080"/>
+      </svg>
+      <div class="r-chaos-q">
+        <h2 class="r-big r-a" style="--d:2500ms">Guess, and hope it rises?</h2>
+      </div>
+    </section>
+
+    <section class="r-scene r-pink" data-ms="3800" data-label="× 0.43">
+      <h2 class="r-huge r-a" style="--d:100ms">Small Bake does the maths.</h2>
+      <div class="r-stamp r-pop" style="--d:900ms">× 0.43</div>
+      <p class="r-sub r-a" style="--d:1500ms">Your tin, measured against the recipe’s tin, worked out to the gram.</p>
+    </section>
+
+    <section class="r-scene" data-ms="6600" data-label="Ingredients">
+      <p class="r-eyebrow r-a" style="--d:0ms">Every ingredient, scaled</p>
+      <div class="r-ing r-num">
+        <div>Guinness</div><div class="r-old"><span class="r-strike" style="--s:500ms">250ml</span></div><div class="r-new" data-from="250" data-to="110" data-unit="ml" data-start="700">250ml</div>
+        <div>Butter</div><div class="r-old"><span class="r-strike" style="--s:900ms">250g</span></div><div class="r-new" data-from="250" data-to="110" data-unit="g" data-start="1100">250g</div>
+        <div>Caster sugar</div><div class="r-old"><span class="r-strike" style="--s:1300ms">400g</span></div><div class="r-new" data-from="400" data-to="175" data-unit="g" data-start="1500">400g</div>
+        <div>Plain flour</div><div class="r-old"><span class="r-strike" style="--s:1700ms">275g</span></div><div class="r-new" data-from="275" data-to="120" data-unit="g" data-start="1900">275g</div>
+        <div>Cocoa</div><div class="r-old"><span class="r-strike" style="--s:2100ms">75g</span></div><div class="r-new" data-from="75" data-to="33" data-unit="g" data-start="2300">75g</div>
+        <div>Sour cream</div><div class="r-old"><span class="r-strike" style="--s:2500ms">150ml</span></div><div class="r-new" data-from="150" data-to="65" data-unit="ml" data-start="2700">150ml</div>
+      </div>
+      <p class="r-sub r-a" style="--d:3800ms">Rounded to amounts your scales can actually weigh. Even the icing.</p>
+    </section>
+
+    <section class="r-scene" data-ms="4800" data-label="Eggs">
+      <p class="r-eyebrow r-a" style="--d:0ms">The bit nobody can do in their head</p>
+      <div class="r-eggrow r-num">
+        <span class="r-a" style="--d:200ms">2 eggs</span>
+        <span class="r-a r-pinktext" style="--d:600ms">× 0.43</span>
+        <span class="r-a" style="--d:1000ms">= <span data-from="2" data-to="0.86" data-dp="2" data-start="1100" data-dur="900">2.00</span> of an egg</span>
+      </div>
+      <div class="r-egg-answer r-pop" style="--d:2400ms">1 medium egg.</div>
+      <p class="r-sub r-a" style="--d:3000ms">Whole eggs only. It picks the size that lands closest.</p>
+    </section>
+
+    <section class="r-scene" data-ms="5800" data-label="Air fryer">
+      <p class="r-eyebrow r-a" style="--d:0ms">Oven settings, made for your air fryer</p>
+      <div class="r-panel r-a" style="--d:200ms">
+        <span class="r-lab">Recipe oven</span>
+        <span class="r-val">160°C fan · 60 min</span>
+      </div>
+      <div class="r-arrow r-a" style="--d:700ms" aria-hidden="true">↓</div>
+      <div class="r-panel r-after r-a" style="--d:1000ms">
+        <span class="r-lab">Your air fryer</span>
+        <span class="r-val"><span data-from="160" data-to="140" data-unit="°C" data-start="1300" data-dur="900">160°C</span> · <span data-from="60" data-to="50" data-unit=" min" data-start="1500" data-dur="900">60 min</span></span>
+      </div>
+      <p class="r-sub r-a" style="--d:2700ms">20°C cooler, 10 minutes shorter. Keep the drawer closed until <span class="r-hl">45 minutes</span>.</p>
+    </section>
+
+    <section class="r-scene" data-ms="4800" data-label="Depth check">
+      <svg class="r-depth" viewBox="0 0 220 220" aria-hidden="true">
+        <rect class="r-batter" x="20" y="54" width="180" height="146"/>
+        <path d="M20 0 V200 H200 V0" fill="none" stroke="#0a0a0a" stroke-width="5"/>
+        <line x1="8" x2="212" y1="67" y2="67" stroke="#0a0a0a" stroke-width="2" stroke-dasharray="6 5"/>
+        <text x="214" y="-8" text-anchor="end">7cm tin</text>
+        <text x="110" y="94" text-anchor="middle">⅔ full line</text>
+        <text x="110" y="46" text-anchor="middle">batter 5.1cm</text>
+      </svg>
+      <p class="r-eyebrow r-a" style="--d:100ms">And before you pour</p>
+      <h2 class="r-big r-a" style="--d:300ms">It warns you when the batter’s too deep to rise.</h2>
+      <p class="r-sub r-a" style="--d:2200ms">5.1cm of batter in a 7cm tin would spill over.</p>
+    </section>
+
+    <section class="r-scene" data-ms="5400" data-label="Small Bake">
+      <p class="r-wordmark r-a" style="--d:100ms">Small Bake<span>.</span></p>
+      <h2 class="r-big r-a" style="--d:700ms">Any recipe. Your tin. Your air fryer. <span class="r-hl">The maths is done.</span></h2>
+      <p class="r-sub r-a r-num" style="--d:1600ms">hgmaking.github.io/Smallbakecake</p>
+    </section>
+
+    <div class="r-bar" id="sbr-bar"></div>
+  </div>
+  </div>
+
+  <div class="r-controls">
+    <button class="r-btn r-primary" id="sbr-play" type="button">Pause</button>
+    <button class="r-btn" id="sbr-replay" type="button">Replay</button>
+    <button class="r-btn" id="sbr-full" type="button">Full screen</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const root = document.getElementById('sbr');
+  const screen = document.getElementById('sbr-screen');
+  const stage = document.getElementById('sbr-stage');
+  const scenes = [...stage.querySelectorAll('.r-scene')];
+  const bar = document.getElementById('sbr-bar');
+  const playBtn = document.getElementById('sbr-play');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const HOLD_END = 1500; // pause on the end card before looping
+
+  const durs = scenes.map(s => +s.dataset.ms);
+  const starts = durs.reduce((a, d, i) => (a.push(i ? a[i - 1] + durs[i - 1] : 0), a), []);
+  const total = durs.reduce((a, b) => a + b, 0);
+  root.sbrScenes = scenes.map((s, i) => ({ label: s.dataset.label, start: starts[i] }));
+  root.sbrJump = i => jump(i);
+
+  const counters = scenes.map(s => [...s.querySelectorAll('[data-to]')]);
+  function drawCounters(i, t) {
+    counters[i].forEach(el => {
+      const from = +el.dataset.from, to = +el.dataset.to;
+      const st = +(el.dataset.start || 0), dur = +(el.dataset.dur || 700);
+      let p = reduce ? 1 : Math.min(1, Math.max(0, (t - st) / dur));
+      p = 1 - Math.pow(1 - p, 3);
+      el.textContent = (from + (to - from) * p).toFixed(+(el.dataset.dp || 0)) + (el.dataset.unit || '');
+    });
+  }
+
+  let current = -1, elapsed = 0, wanted = !reduce, visible = true, last = performance.now();
+  const playing = () => wanted && visible;
+
+  function show(i) {
+    if (i === current) return;
+    scenes.forEach(s => s.classList.remove('r-on'));
+    void stage.offsetWidth;
+    scenes[i].classList.add('r-on');
+    current = i;
+    root.dispatchEvent(new CustomEvent('sbr-scene', { detail: i }));
+  }
+  function sceneAt(t) { let i = 0; while (i < starts.length - 1 && t >= starts[i + 1]) i++; return i; }
+  function render() {
+    const t = Math.min(elapsed, total - 1);
+    const i = sceneAt(t);
+    show(i);
+    drawCounters(i, t - starts[i]);
+    bar.style.width = (t / total * 100) + '%';
+  }
+  function tick(now) {
+    const dt = now - last; last = now;
+    if (playing()) {
+      elapsed += dt;
+      if (elapsed >= total + HOLD_END) { elapsed = 0; current = -1; }
+    }
+    render();
+    requestAnimationFrame(tick);
+  }
+  function sync() {
+    stage.classList.toggle('r-paused', !wanted);
+    playBtn.textContent = wanted ? 'Pause' : 'Play';
+  }
+  function jump(i) { elapsed = starts[i]; current = -1; render(); if (!reduce) wanted = true; sync(); }
+
+  playBtn.addEventListener('click', () => { wanted = !wanted; sync(); });
+  document.getElementById('sbr-replay').addEventListener('click', () => jump(0));
+  const fullBtn = document.getElementById('sbr-full');
+  fullBtn.addEventListener('click', () => {
+    if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+    if (screen.requestFullscreen) screen.requestFullscreen().then(() => jump(0)).catch(() => { fullBtn.textContent = 'Full screen unavailable'; });
+    else fullBtn.textContent = 'Full screen unavailable';
+  });
+
+  // only play while on screen
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; sync(); }, { threshold: 0.35 }).observe(stage);
+  }
+
+  sync();
+  render();
+  requestAnimationFrame(t => { last = t; tick(t); });
+})();
+</script>
+
     </div>
   </section>
 
