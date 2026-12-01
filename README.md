@@ -10,8 +10,24 @@ npm run dev     # http://localhost:5173
 npm test
 ```
 
-Reading recipes (text, links and photos) uses the Claude API through a small
-server function in `api/parse-recipe.ts`. To try it locally, copy
-`.env.example` to `.env.local` and add your own Anthropic API key. The key is
-only used on the server side and is never sent to the browser. Nothing a baker
-shares is stored.
+Small Bake is a static webpage: everything runs in the baker's browser, with
+no server, no API key and nothing stored.
+
+## Publishing
+
+The site is published to GitHub Pages at
+https://hgmaking.github.io/Smallbakecake/. To publish your latest changes:
+
+```bash
+npm run deploy
+```
+
+This runs the tests, builds the site and uploads it to the `gh-pages` branch,
+which GitHub Pages serves. The new version is live within a minute or two.
+
+To check the published version locally:
+
+```bash
+npm run build
+npx vite preview   # http://localhost:4173/Smallbakecake/
+```

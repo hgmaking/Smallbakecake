@@ -9,7 +9,7 @@ const steps = [
   },
   {
     title: 'Your recipe',
-    detail: 'Paste it, share a link or take a photo. You check the ingredients before we scale them.',
+    detail: 'Type in the ingredients, the tin and the oven settings. Ounces, inches, °F and gas marks are fine.',
   },
   {
     title: 'Your recipe card',

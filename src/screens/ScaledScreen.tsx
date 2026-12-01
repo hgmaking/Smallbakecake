@@ -7,7 +7,7 @@ import { useWakeLock } from '../components/useWakeLock';
 import { type EggSize } from '../scaling/eggs';
 import { scaleRecipe } from '../scaling/scaleRecipe';
 import { type ChosenAirFryer } from './AirFryerScreen';
-import { type CheckedRecipe } from './CheckScreen';
+import { type CheckedRecipe } from './RecipeScreen';
 import { type ChosenTin } from './TinScreen';
 
 interface Props {

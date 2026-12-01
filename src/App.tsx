@@ -1,26 +1,24 @@
 import { useState } from 'react';
-import { type ParsedRecipe } from './recipe/schema';
 import { AirFryerScreen, type ChosenAirFryer } from './screens/AirFryerScreen';
-import { CheckScreen, type CheckedRecipe } from './screens/CheckScreen';
 import { CheesecakeScreen } from './screens/CheesecakeScreen';
 import { HomeScreen } from './screens/HomeScreen';
-import { RecipeScreen } from './screens/RecipeScreen';
+import { RecipeScreen, type CheckedRecipe, type RecipeDraft } from './screens/RecipeScreen';
 import { ScaledScreen } from './screens/ScaledScreen';
 import { TinScreen, type ChosenTin } from './screens/TinScreen';
 
-type Screen = 'home' | 'airfryer' | 'tin' | 'recipe' | 'check' | 'scaled' | 'cheesecake-airfryer' | 'cheesecake';
+type Screen = 'home' | 'airfryer' | 'tin' | 'recipe' | 'scaled' | 'cheesecake-airfryer' | 'cheesecake';
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('home');
   const [airFryer, setAirFryer] = useState<ChosenAirFryer | null>(null);
   const [tin, setTin] = useState<ChosenTin | null>(null);
-  const [parsed, setParsed] = useState<ParsedRecipe | null>(null);
+  const [draft, setDraft] = useState<RecipeDraft | null>(null);
   const [checked, setChecked] = useState<CheckedRecipe | null>(null);
 
   function startAgain() {
     setAirFryer(null);
     setTin(null);
-    setParsed(null);
+    setDraft(null);
     setChecked(null);
     setScreen('home');
   }
@@ -78,21 +76,16 @@ export default function App() {
             }}
           />
         )}
-        {screen === 'recipe' && (
+        {screen === 'recipe' && tin && (
           <RecipeScreen
-            onBack={() => setScreen('tin')}
-            onRead={(recipe) => {
-              setParsed(recipe);
-              setScreen('check');
-            }}
-          />
-        )}
-        {screen === 'check' && parsed && tin && (
-          <CheckScreen
-            recipe={parsed}
             tin={tin}
-            onBack={() => setScreen('recipe')}
-            onConfirm={(recipe) => {
+            initial={draft}
+            onBack={(d) => {
+              setDraft(d);
+              setScreen('tin');
+            }}
+            onConfirm={(recipe, d) => {
+              setDraft(d);
               setChecked(recipe);
               setScreen('scaled');
             }}
@@ -103,7 +96,7 @@ export default function App() {
             airFryer={airFryer}
             tin={tin}
             recipe={checked}
-            onBack={() => setScreen('check')}
+            onBack={() => setScreen('recipe')}
             onStartAgain={startAgain}
           />
         )}

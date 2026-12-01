@@ -27,13 +27,16 @@ Status key: ✅ built · ⏳ planned
    ⏳ Measuring from a photo with a reference object (an A4 sheet or a face-down bank card) is planned last and may move after beta.
 2. ✅ **Tin.** "Yes, I have a tin": choose round, square, or loaf/rectangle, enter its size and depth, and the app checks it fits. Or "No, suggest one that fits".
 3. ✅ **If buying.** The largest standard round, square and loaf tin that fits, for example "15cm (6in) round", with search links to Amazon, John Lewis, Robert Dyas, Lakeland and ProCook. No affiliate links.
-4. ✅ **Recipe.** Paste text, share a website link, or upload a photo of a recipe. The AI reads the ingredients, the original tin and how many tins, the egg size, the fan oven temperature, the baking time and the method. It also lists anything it converted.
-5. ✅ **Check the ingredients we found.** The baker checks and corrects everything before it's scaled:
-   - every ingredient's name, amount and unit can be edited, removed or added, including "no amount" for things like "icing sugar, to dust"
-   - the baker's own tin from step 2 is shown as a summary and is never asked for again
-   - the recipe's tin is shown as a summary, editable only if it was misread; with no tin stated, it assumes one 20cm round tin
-   - the recipe's egg size can be confirmed
-   - **the air fryer temperature and time are suggested automatically** (see Air fryer rules) and can be adjusted
+4. ✅ **Recipe.** The baker types in the recipe as it's written, on one screen:
+   - an optional recipe name
+   - each ingredient's name, amount and unit (g, oz, lb, kg, ml, fl oz, litres, tsp, tbsp, eggs, whole), or "no amount" for things like "icing sugar, to dust"
+   - the recipe's tin: shape, size in cm or inches, and how many tins; or "Not stated", which assumes one 20cm round tin
+   - the recipe's egg size
+   - the oven temperature (°C fan, °C, °F or gas mark) and baking time
+   - **the air fryer temperature and time, suggested automatically** from the oven settings (see Air fryer rules) and can be adjusted
+   - the method, optional, one step per line
+   - the baker's own tin from step 2 is named but never asked for again
+5. ⏳ **AI recipe reader (later).** Reading pasted text, links and photos with AI was built, then removed so the app can be a free static webpage with no API key. It may come back if the app takes off and the AI costs have someone to pay them.
 6. ✅ **Recipe card.** Shows:
    - the tin, air fryer temperature and time
    - "What size are your eggs?", which rescales as the baker picks a size
@@ -67,7 +70,7 @@ Set by the product owner from their own bakes:
 - **Time:** always the recipe's baking time minus 10 minutes. Where a range is given, use the longest time.
 - **Opening the drawer:** only in the final 5 minutes.
 - **It's done when:** it's golden, springs back when pressed lightly in the middle, and a skewer comes out clean. If not, give it 2 more minutes.
-- Suggested automatically on the check screen, adjustable before the card is made.
+- Suggested automatically on the recipe screen, adjustable before the card is made.
 - The cheesecake uses its own tested settings (200°C, 35–40 minutes).
 
 ## Fitting a tin in the air fryer
@@ -80,14 +83,12 @@ Set by the product owner from their own bakes:
   - a 1lb loaf tin, about 17 × 10.5cm
 - **Air fryer models listed:** Ninja Double Stack Pro, measured by the owner: drawer 18cm wide, 21.5cm front to back, 12.5cm high. Most models need measuring by hand, because manufacturers rarely publish inside dimensions.
 
-## Reading recipes
+## Typing in recipes
 
-- **Model:** Claude (Opus 5.5) reads the recipe through a small server function. The API key stays on the server and never reaches the browser.
-- **Amounts:** everything is converted to g, ml, tsp, tbsp, whole or egg (ounces, cups and so on), and every conversion is listed for the baker to see.
-- **Links:** the app uses the recipe data most recipe sites publish for search engines, so it doesn't read the whole page. It refuses local and private addresses. If a site blocks it, the baker is asked to paste the recipe instead.
-- **Photos:** shrunk on the phone before sending.
-- **When a recipe can't be read:** the baker gets a plain message, never an error code. If Claude declines on a safety check, the request is retried on a fallback model.
-- **Typical speed and cost:** about 10 seconds, and a fraction of a penny to a few pence per recipe (photos cost more).
+- **Amounts:** ounces and pounds become grams (1oz = 28.35g), and fluid ounces become ml (1 UK fl oz = 28.4ml). Cups aren't offered, because a cup of flour and a cup of sugar weigh different amounts. The baker is asked to check the packet or weigh it instead.
+- **Tins:** inches become cm (1in = 2.54cm).
+- **Oven:** °C without fan is 20°C hotter than fan. °F is converted to °C and rounded to 5°C. Gas marks 1–9 are 140, 150, 170, 180, 190, 200, 220, 230 and 240°C. °F and gas marks count as conventional ovens.
+- An air fryer setting is only suggested from a realistic oven temperature (100–250°C fan), so typing 350 with "°C fan" still selected asks the baker to check the scale.
 
 ## Bonus recipe
 
@@ -119,7 +120,8 @@ Within a visit, the app remembers the air fryer and tin. Going back shows earlie
   - automated accessibility checks run on every screen, in light and dark mode
 - **Platform:** a web app for phones first, saveable to the home screen. Also works on tablets and laptops.
 - **Units:** UK and metric (grams, ml, °C), with cm and inches for tins and drawers.
-- **Data and privacy:** no accounts, and nothing stored on our side. Recipes are read once and discarded. Error logs don't contain recipes or the API key.
+- **Data and privacy:** no accounts and no server. Everything a baker types stays in their browser.
+- **Hosting:** a static webpage on GitHub Pages, free, at https://hgmaking.github.io/Smallbakecake/.
 
 ## Out of scope (first release)
 
@@ -137,9 +139,9 @@ Within a visit, the app remembers the air fryer and tin. Going back shows earlie
 1. **Biggest risk:** the owner's air fryer rules work across air fryer brands, not just the Ninja Double Stack Pro.
 2. Photo measurement with a reference object is accurate to about 1cm.
 3. We can build and keep up a list of internal drawer sizes for popular UK models.
-4. The AI reads links and cookbook photos as reliably as pasted text. Pasted text is confirmed with one real test (an ounces-based Victoria sandwich for two 8in tins). Links and photos haven't been tested with real recipes yet.
+4. Bakers are happy to type a recipe in rather than paste a link or take a photo.
 5. A 15% batter tolerance gives acceptable results.
-6. The per-recipe AI cost is affordable at scale.
+6. Most recipes bakers bring are in grams or ounces, not cups.
 7. Bakers will use a card saved as an image instead of saving recipes in the app.
 8. A 15cm Basque cheesecake fits most popular drawers. Confirmed on the owner's Ninja Double Stack Pro.
 9. UK eggs weigh about 52g (medium), 60g (large) and 68g (very large) out of the shell, and recipes use medium eggs unless they say otherwise.
@@ -151,8 +153,7 @@ Within a visit, the app remembers the air fryer and tin. Going back shows earlie
 ## Open questions
 
 - Which other air fryer models go in the list?
-- Where will the app be hosted, so it can be used on phones?
-- Who pays for the AI costs once other people use it?
+- Should the AI recipe reader come back, and who would pay for it?
 - The owner's hand-scaled amounts for the three tins are still needed, to fill in the three waiting tests.
 
 ## How we test success
@@ -181,3 +182,4 @@ Within a visit, the app remembers the air fryer and tin. Going back shows earlie
 | 2026-12-01 | Recipe method shown as written, not rewritten for the air fryer. |
 | 2026-12-01 | Bonus cheesecake on the start page. The tin from step 2 is remembered and never asked for again. |
 | 2026-12-01 | Measuring from a photo moved to last, and may come after beta. |
+| 2026-12-01 | AI recipe reader removed: bakers type the recipe in, with built-in conversions for ounces, inches, °F and gas marks. The app becomes a free static webpage on GitHub Pages, with no API key or server. |

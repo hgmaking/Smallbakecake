@@ -111,27 +111,10 @@ describe('Air fryer and tin flow', () => {
 });
 
 describe('Recipe flow', () => {
-  const parsed = {
-    isRecipe: true,
-    title: 'Victoria sponge',
-    ingredients: [
-      { name: 'butter', quantity: 225, unit: 'g', originalText: '225g butter' },
-      { name: 'caster sugar', quantity: 225, unit: 'g', originalText: '225g caster sugar' },
-      { name: 'eggs', quantity: 4, unit: 'egg', originalText: '4 eggs' },
-      { name: 'self-raising flour', quantity: 225, unit: 'g', originalText: '225g SR flour' },
-      { name: 'icing sugar, to dust', quantity: null, unit: null, originalText: 'icing sugar, to dust' },
-    ],
-    sourceTin: { shape: 'round', diameterCm: 20, sideCm: null, lengthCm: null, widthCm: null, count: 1 },
-    eggSize: 'medium',
-    fanOvenTemperatureC: 160,
-    bakeMinutes: 25,
-    method: ['Cream the butter and sugar.'],
-    conversions: ['Converted 8oz to 225g'],
-  };
+  const select = (label: RegExp, value: string) =>
+    fireEvent.change(screen.getByRole('combobox', { name: label }), { target: { value } });
 
-  afterEach(() => vi.unstubAllGlobals());
-
-  async function goToRecipe() {
+  function goToRecipe() {
     render(<App />);
     click(/start/i);
     choose(/choose my model/i);
@@ -145,37 +128,53 @@ describe('Recipe flow', () => {
     click(/continue/i);
   }
 
-  it('reads a pasted recipe, lets the baker check it, then scales it', async () => {
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ ok: true, recipe: parsed })));
-    vi.stubGlobal('fetch', fetchMock);
-    await goToRecipe();
+  /** A Victoria sponge, typed in as the recipe gives it. */
+  function typeVictoriaSponge({ imperial = false } = {}) {
+    type(/recipe name/i, 'Victoria sponge');
+    const weight = imperial ? '8' : '225';
+    const unit = imperial ? 'oz' : 'g';
+    type(/^ingredient 1$/i, 'butter');
+    type(/amount of butter/i, weight);
+    select(/unit for butter/i, unit);
+    type(/^ingredient 2$/i, 'caster sugar');
+    type(/amount of caster sugar/i, weight);
+    select(/unit for caster sugar/i, unit);
+    type(/^ingredient 3$/i, 'eggs');
+    type(/amount of eggs/i, '4');
+    type(/^ingredient 4$/i, 'self-raising flour');
+    type(/amount of self-raising flour/i, weight);
+    select(/unit for self-raising flour/i, unit);
+    click(/add an ingredient/i);
+    type(/^ingredient 5$/i, 'icing sugar, to dust');
+    select(/unit for icing sugar/i, 'none');
+    choose(/^round$/i);
+    if (imperial) choose(/^inches$/i);
+    type(/diameter/i, imperial ? '8' : '20');
+    choose(/^medium$/i);
+  }
 
-    choose(/paste the recipe/i);
-    type(/^recipe$/i, '225g butter, 225g caster sugar, 4 eggs, 225g SR flour. 20cm tin.');
-    click(/read my recipe/i);
-
-    expect(await screen.findByRole('heading', { level: 1, name: /check the ingredients/i })).toBeInTheDocument();
-    expect(JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)).toMatchObject({ kind: 'text' });
-    expect(screen.getByText('Converted 8oz to 225g')).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: /amount of butter/i })).toHaveValue('225');
-
-    // The baker corrects a misread amount, and the oven settings are filled in from the recipe.
-    type(/amount of self-raising flour/i, '225');
-    // Both tins are summarised, not asked for again.
-    expect(screen.getByText('15cm (6in) round, from step 2')).toBeInTheDocument();
+  it('lets the baker type in a recipe, suggests air fryer settings, then scales it', async () => {
+    goToRecipe();
+    expect(screen.getByRole('heading', { level: 1, name: /your recipe/i })).toHaveFocus();
+    typeVictoriaSponge();
     expect(screen.getByText('One 20cm (8in) round tin')).toBeInTheDocument();
-    expect(screen.queryByRole('textbox', { name: /diameter/i })).not.toBeInTheDocument();
-    // Air fryer settings are suggested: 160°C fan − 20 = 140°C, 25 − 10 = 15 minutes.
+    type(/oven temperature/i, '180');
+    select(/temperature scale/i, 'conventional');
+    type(/baking time/i, '25');
+    type(/method/i, 'Cream the butter and sugar.\n\nBeat in the eggs.');
+
+    // 180°C conventional = 160°C fan − 20 = 140°C; 25 − 10 = 15 minutes.
     expect(screen.getByRole('textbox', { name: /air fryer temperature/i })).toHaveValue('140');
     expect(screen.getByRole('textbox', { name: /air fryer time/i })).toHaveValue('15');
-    expect(screen.getByText(/the recipe says 160°c fan, so we suggest 140°c/i)).toBeInTheDocument();
+    expect(screen.getByText(/that’s 160°c in a fan oven, so we suggest 140°c/i)).toBeInTheDocument();
+    await expectAccessible(document.body);
     click(/scale my recipe/i);
 
     expect(screen.getByRole('heading', { level: 1, name: /victoria sponge/i })).toBeInTheDocument();
-    // 160°C fan → 140°C; 25 minutes → 15, check from 10.
     expect(screen.getByText(/air fryer 140°c · 15 min/i)).toBeInTheDocument();
     expect(screen.getByText('10 minutes')).toBeInTheDocument();
     expect(screen.getByText('Cream the butter and sugar.')).toBeInTheDocument();
+    expect(screen.getByText('Beat in the eggs.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /save as image/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /print/i })).toBeInTheDocument();
     type(/what worked in your air fryer/i, 'Done at 14 minutes');
@@ -189,73 +188,74 @@ describe('Recipe flow', () => {
     expect(screen.getByText('2 medium eggs')).toBeInTheDocument();
   });
 
-  it('uses the baker’s own air fryer settings and recipe tin when they change them', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ok: true, recipe: parsed }))));
-    await goToRecipe();
-    choose(/paste the recipe/i);
-    type(/^recipe$/i, '225g butter, 225g caster sugar, 4 eggs, 225g SR flour.');
-    click(/read my recipe/i);
-    await screen.findByRole('heading', { level: 1, name: /check the ingredients/i });
+  it('converts ounces, inches and gas marks', () => {
+    goToRecipe();
+    typeVictoriaSponge({ imperial: true });
+    expect(screen.getByText('One 20.5cm (8in) round tin')).toBeInTheDocument();
+    type(/oven temperature/i, '4');
+    select(/temperature scale/i, 'gas');
+    type(/baking time/i, '25');
+    // Gas 4 = 180°C = 160°C fan.
+    expect(screen.getByRole('textbox', { name: /air fryer temperature/i })).toHaveValue('140');
+    click(/scale my recipe/i);
+    // 8oz = 226.8g, scaled down with the whole eggs to about 131g, rounded to 130g.
+    // (Left as 8g, it would show about 5g.)
+    expect(screen.getByText('2 large eggs')).toBeInTheDocument();
+    expect(screen.getAllByText('130g')).toHaveLength(3);
+  });
+
+  it('doesn’t suggest a setting from an oven temperature on the wrong scale', () => {
+    goToRecipe();
+    type(/oven temperature/i, '350');
+    expect(screen.getByRole('textbox', { name: /air fryer temperature/i })).toHaveValue('');
+    expect(screen.getByRole('textbox', { name: /air fryer temperature/i })).toHaveAccessibleDescription(
+      /check the scale/i,
+    );
+    select(/temperature scale/i, 'fahrenheit');
+    expect(screen.getByRole('textbox', { name: /air fryer temperature/i })).toHaveValue('135');
+  });
+
+  it('uses the baker’s own air fryer settings and recipe tins when they change them', () => {
+    goToRecipe();
+    typeVictoriaSponge();
+    type(/oven temperature/i, '160');
+    type(/baking time/i, '25');
     type(/air fryer temperature/i, '135');
     type(/air fryer time/i, '18');
-    click(/change the recipe’s tin/i);
     type(/number of tins/i, '2');
     expect(screen.getByText('2 × 20cm (8in) round tins')).toBeInTheDocument();
+    // Changing the oven settings afterwards doesn't overwrite the baker's own numbers.
+    type(/oven temperature/i, '170');
+    expect(screen.getByRole('textbox', { name: /air fryer temperature/i })).toHaveValue('135');
     click(/scale my recipe/i);
     expect(screen.getByText(/air fryer 135°c · 18 min/i)).toBeInTheDocument();
     expect(screen.getByText('13 minutes')).toBeInTheDocument();
   });
 
-  it('asks for settings the recipe didn’t give', async () => {
-    const noOven = { ...parsed, fanOvenTemperatureC: null, bakeMinutes: null };
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ok: true, recipe: noOven }))));
-    await goToRecipe();
-    choose(/paste the recipe/i);
-    type(/^recipe$/i, '225g butter, 225g caster sugar, 4 eggs, 225g SR flour.');
-    click(/read my recipe/i);
-    await screen.findByRole('heading', { level: 1, name: /check the ingredients/i });
-    expect(screen.getByRole('textbox', { name: /air fryer temperature/i })).toHaveValue('');
+  it('explains what is missing', async () => {
+    goToRecipe();
+    type(/^ingredient 1$/i, 'butter');
+    click(/scale my recipe/i);
+    expect(screen.getByRole('textbox', { name: /amount of butter/i })).toHaveAccessibleDescription(/enter an amount/i);
+    expect(screen.getByRole('group', { name: /shape/i })).toHaveAccessibleDescription(/choose the shape/i);
     expect(screen.getByRole('textbox', { name: /air fryer temperature/i })).toHaveAccessibleDescription(
       /fan oven temperature minus 20°c/i,
     );
-  });
-
-  it('shows the reader’s message when it can’t read a recipe', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => new Response(JSON.stringify({ ok: false, message: 'That website didn’t let us read the recipe.' }))),
-    );
-    await goToRecipe();
-    choose(/website link/i);
-    type(/web address/i, 'https://example.co.uk/cake');
-    click(/read my recipe/i);
-    expect(await screen.findByText('That website didn’t let us read the recipe.')).toBeInTheDocument();
-  });
-
-  it('checks the input before sending anything', async () => {
-    const fetchMock = vi.fn();
-    vi.stubGlobal('fetch', fetchMock);
-    await goToRecipe();
-    choose(/website link/i);
-    type(/web address/i, 'cake');
-    click(/read my recipe/i);
-    expect(screen.getByRole('textbox', { name: /web address/i })).toHaveAccessibleDescription(/https:\/\//);
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it('flags missing amounts on the check screen', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ok: true, recipe: parsed }))));
-    await goToRecipe();
-    choose(/paste the recipe/i);
-    type(/^recipe$/i, '225g butter, 225g caster sugar, 4 eggs, 225g SR flour.');
-    click(/read my recipe/i);
-    await screen.findByRole('heading', { level: 1, name: /check the ingredients/i });
-    type(/amount of butter/i, '');
-    type(/air fryer time/i, '');
-    click(/scale my recipe/i);
-    expect(screen.getByRole('textbox', { name: /amount of butter/i })).toHaveAccessibleDescription(/enter an amount/i);
     expect(screen.getByRole('textbox', { name: /air fryer time/i })).toHaveAccessibleDescription(/in minutes/i);
     await expectAccessible(document.body);
+  });
+
+  it('keeps what the baker typed when they go back', () => {
+    goToRecipe();
+    typeVictoriaSponge();
+    type(/oven temperature/i, '160');
+    type(/baking time/i, '25');
+    click(/scale my recipe/i);
+    click(/back/i);
+    expect(screen.getByRole('textbox', { name: /amount of butter/i })).toHaveValue('225');
+    click(/back/i);
+    click(/continue/i);
+    expect(screen.getByRole('textbox', { name: /recipe name/i })).toHaveValue('Victoria sponge');
   });
 });
 
