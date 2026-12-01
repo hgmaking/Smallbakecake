@@ -60,10 +60,11 @@ Accounts and storage; fruit cake, bread, cookies and pastry (apart from the bonu
 8. A 15cm Basque cheesecake fits most popular drawers with enough height. This is confirmed on the owner's machine (photo of the risen bake below the drawer rim).
 9. UK eggs weigh about 52g (medium), 60g (large) and 68g (very large) out of the shell, and recipes use medium eggs unless they say otherwise.
 10. Batter should fill no more than about two-thirds of a tin's depth.
+11. Leaving about 2cm between the top of the tin and the element is enough for sponges and loaves (3cm for the cheesecake). Based on the owner's 10cm-deep loaf tin in a Ninja Double Stack Pro drawer (W18 × D21.5 × H12.5cm).
 
 ## Open questions
 
-- Which air fryer models go in the first list?
+- Which air fryer models go in the first list? So far: Ninja Double Stack Pro (owner-measured).
 
 ## How we test success
 
