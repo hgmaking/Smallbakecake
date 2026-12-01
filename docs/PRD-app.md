@@ -1,7 +1,10 @@
-# PRD: Small Bake (working title)
+# PRD: Small Bake app (full version)
 
-Status: **Agreed** 2026-12-01 · **Updated** 2026-12-01 to reflect the first build and the owner's first test of the app.
-Build details: [BUILD-PLAN.md](BUILD-PLAN.md). Bonus recipe: [recipes/basque-cheesecake.md](recipes/basque-cheesecake.md).
+Status: **Agreed** 2026-12-01 · **Updated** 2026-12-01: split into two versions.
+
+This is the full app. It uses an API key on the server to read recipes from text, links and photos, and it will measure the air fryer from a photo. The key-free webpage for the hackathon is described in [PRD-hackathon.md](PRD-hackathon.md).
+
+Build progress: [BUILD-PLAN-app.md](BUILD-PLAN-app.md). Bonus recipe: [recipes/basque-cheesecake.md](recipes/basque-cheesecake.md).
 
 ## Problem
 
@@ -21,20 +24,18 @@ The right amount of batter for your tin, an air fryer temperature and time, when
 
 ## Main user journey
 
-Status key: ✅ built · ⏳ planned
-
-1. ✅ **Air fryer.** Choose your model from the list, or enter the drawer's width, length and height in cm or inches. Height is measured from where the tin sits up to the heating element.
-   ⏳ Measuring from a photo with a reference object (an A4 sheet or a face-down bank card) is planned last and may move after beta.
-2. ✅ **Tin.** "Yes, I have a tin": choose round, square, or loaf/rectangle, enter its size and depth, and the app checks it fits. Or "No, suggest one that fits".
-3. ✅ **If buying.** The largest standard round, square and loaf tin that fits, for example "15cm (6in) round", with search links to Amazon, John Lewis, Robert Dyas, Lakeland and ProCook. No affiliate links.
-4. ✅ **Recipe.** Paste text, share a website link, or upload a photo of a recipe. The AI reads the ingredients, the original tin and how many tins, the egg size, the fan oven temperature, the baking time and the method. It also lists anything it converted.
-5. ✅ **Check the ingredients we found.** The baker checks and corrects everything before it's scaled:
+1. **Air fryer.** Choose your model from the list, or enter the drawer's width, length and height in cm or inches. Height is measured from where the tin sits up to the heating element.
+   - **Later:** measure the drawer from a photo with a reference object (an A4 sheet or a face-down bank card). This comes last and may move after beta.
+2. **Tin.** "Yes, I have a tin": choose round, square, or loaf/rectangle, enter its size and depth, and the app checks it fits. Or "No, suggest one that fits".
+3. **If buying.** The largest standard round, square and loaf tin that fits, for example "15cm (6in) round", with search links to Amazon, John Lewis, Robert Dyas, Lakeland and ProCook. No affiliate links.
+4. **Recipe.** Paste text, share a website link, or upload a photo of a recipe. The AI reads the ingredients, the original tin and how many tins, the egg size, the fan oven temperature, the baking time and the method. It also lists anything it converted.
+5. **Check the ingredients we found.** The baker checks and corrects everything before it's scaled:
    - every ingredient's name, amount and unit can be edited, removed or added, including "no amount" for things like "icing sugar, to dust"
    - the baker's own tin from step 2 is shown as a summary and is never asked for again
    - the recipe's tin is shown as a summary, editable only if it was misread; with no tin stated, it assumes one 20cm round tin
    - the recipe's egg size can be confirmed
    - **the air fryer temperature and time are suggested automatically** (see Air fryer rules) and can be adjusted
-6. ✅ **Recipe card.** Shows:
+6. **Recipe card.** Shows:
    - the tin, air fryer temperature and time
    - "What size are your eggs?", which rescales as the baker picks a size
    - any warnings, **before** the ingredients
@@ -43,8 +44,8 @@ Status key: ✅ built · ⏳ planned
    - "It's done when…"
    - the recipe's own method, as written
    - a notes line
-7. ✅ **Use the card.** The screen stays on while the card is open, where the browser allows it. The card can be saved as an image (on phones, the share sheet's "Save Image") or printed. The saved image includes the notes and leaves out the buttons.
-8. ✅ **Bonus recipe.** "Small Basque cheesecake" is on the start page, under Start. See Bonus recipe.
+7. **Use the card.** The screen stays on while the card is open, where the browser allows it. The card can be saved as an image (on phones, the share sheet's "Save Image") or printed. The saved image includes the notes and leaves out the buttons.
+8. **Bonus recipe.** "Small Basque cheesecake" is on the start page, under Start. See Bonus recipe.
 
 ## Scaling rules
 
@@ -88,6 +89,14 @@ Set by the product owner from their own bakes:
 - **Photos:** shrunk on the phone before sending.
 - **When a recipe can't be read:** the baker gets a plain message, never an error code. If Claude declines on a safety check, the request is retried on a fallback model.
 - **Typical speed and cost:** about 10 seconds, and a fraction of a penny to a few pence per recipe (photos cost more).
+- **Spending cap:** a monthly limit on AI costs is set before beta.
+
+## Measuring the air fryer from a photo (later)
+
+- The baker photographs the empty drawer from above with an A4 sheet or a face-down bank card in it, and a second photo from the side for height.
+- The app uses the reference object's known size to estimate the drawer's width, length and height, then shows them as editable measurements, never as final.
+- Photos are processed once and not kept, the same as recipe photos.
+- Target accuracy: about 1cm (see assumption 2). If it can't be measured, the baker is asked to measure by hand.
 
 ## Bonus recipe
 
@@ -110,16 +119,16 @@ Within a visit, the app remembers the air fryer and tin. Going back shows earlie
 
 ## Requirements that aren't features
 
-- **Accessibility:** WCAG 2.2 AA. So far:
+- **Accessibility:** WCAG 2.2 AA, including:
   - the card is real text, and the image is an extra
   - an 18px base text size and tap targets of at least 48px
   - focus moves to each new screen's heading
   - errors say how to fix the problem, are linked to their fields, and are marked with "!" as well as colour
   - motion is reduced when the phone asks for it
   - automated accessibility checks run on every screen, in light and dark mode
-- **Platform:** a web app for phones first, saveable to the home screen. Also works on tablets and laptops.
+- **Platform:** a web app for phones first, saveable to the home screen. Also works on tablets and laptops. Needs a host that can run one server function.
 - **Units:** UK and metric (grams, ml, °C), with cm and inches for tins and drawers.
-- **Data and privacy:** no accounts, and nothing stored on our side. Recipes are read once and discarded. Error logs don't contain recipes or the API key.
+- **Data and privacy:** no accounts, and nothing stored on our side. Recipes and photos are read once and discarded. Error logs don't contain recipes, photos or the API key. A short privacy note explains this before beta.
 
 ## Out of scope (first release)
 
@@ -152,7 +161,7 @@ Within a visit, the app remembers the air fryer and tin. Going back shows earlie
 
 - Which other air fryer models go in the list?
 - Where will the app be hosted, so it can be used on phones?
-- Who pays for the AI costs once other people use it?
+- Who pays for the AI costs once other people use it, and what should the spending cap be?
 - The owner's hand-scaled amounts for the three tins are still needed, to fill in the three waiting tests.
 
 ## How we test success
@@ -181,3 +190,4 @@ Within a visit, the app remembers the air fryer and tin. Going back shows earlie
 | 2026-12-01 | Recipe method shown as written, not rewritten for the air fryer. |
 | 2026-12-01 | Bonus cheesecake on the start page. The tin from step 2 is remembered and never asked for again. |
 | 2026-12-01 | Measuring from a photo moved to last, and may come after beta. |
+| 2026-12-01 | PRD split in two: this full app (API key, recipe reading, photos), and a key-free hackathon webpage ([PRD-hackathon.md](PRD-hackathon.md)). Build status moved out of the PRD into the build plan, which was also split in two. |

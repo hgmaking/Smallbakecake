@@ -1,6 +1,8 @@
-# Build plan
+# Build plan: Small Bake app (full version)
 
-Status: **Agreed** 2026-12-01 · **Updated** 2026-12-01 with build progress. Implements [PRD.md](PRD.md).
+Status: **Agreed** 2026-12-01 · **Updated** 2026-12-01 with build progress. Implements [PRD-app.md](PRD-app.md).
+
+The key-free hackathon webpage has its own plan, [BUILD-PLAN-hackathon.md](BUILD-PLAN-hackathon.md). It reuses steps 2, 3, 4, 6 and 7 from this plan, so fixes to those steps apply to both.
 
 ## How it fits together
 
@@ -41,3 +43,4 @@ Status: **Agreed** 2026-12-01 · **Updated** 2026-12-01 with build progress. Imp
 - **Look and feel:** black, white and hot pink (#FF2E93); Instrument Serif headings and Source Serif 4 body text, bundled with the app. Sizes and amounts use the body font.
 - **Remembering answers:** kept in the page while it's open; nothing is stored.
 - **Test runner:** upgraded to Vitest 5 to clear security warnings in older versions.
+- **Two versions (2026-12-01):** the PRD and this plan were split. The hackathon webpage is built from the same code with the recipe reader and photos switched off; see [BUILD-PLAN-hackathon.md](BUILD-PLAN-hackathon.md).
