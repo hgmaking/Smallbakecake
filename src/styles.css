@@ -625,3 +625,75 @@ input:disabled {
   border: 0;
   padding: 0;
 }
+
+.recipe-card {
+  background: var(--bg);
+}
+
+.card-footer,
+.notes-print {
+  display: none;
+}
+
+.card-notes textarea {
+  margin-top: 4px;
+}
+
+.bake-steps strong {
+  font-weight: 700;
+  background: linear-gradient(transparent 62%, var(--neon) 62%, var(--neon) 92%, transparent 92%);
+}
+
+/* While saving as an image, and when printing: show the notes as text and hide the controls. */
+.capturing {
+  padding: 16px;
+}
+
+.capturing .no-capture {
+  display: none !important;
+}
+
+.capturing .notes-print,
+.capturing .card-footer {
+  display: block;
+}
+
+.notes-print {
+  min-height: 3em;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--text);
+  white-space: pre-wrap;
+}
+
+.card-footer {
+  margin-top: 24px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.3rem;
+}
+
+@media print {
+  .site-header,
+  .no-capture,
+  .no-print {
+    display: none !important;
+  }
+
+  .notes-print,
+  .card-footer {
+    display: block;
+  }
+
+  body {
+    font-size: 11pt;
+  }
+
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .notice {
+    break-inside: avoid;
+  }
+}

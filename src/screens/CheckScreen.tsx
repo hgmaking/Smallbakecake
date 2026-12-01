@@ -2,6 +2,7 @@ import { useId, useRef, useState, type FormEvent } from 'react';
 import { Choice } from '../components/Choice';
 import { ScreenHeading } from '../components/ScreenHeading';
 import { parseMeasurement } from '../components/units';
+import { type OvenSettings } from '../baking/airFryerSettings';
 import { type ParsedRecipe } from '../recipe/schema';
 import { type Unit } from '../scaling/amounts';
 import { type EggSize } from '../scaling/eggs';
@@ -18,9 +19,8 @@ export interface CheckedRecipe {
   sourceTinCount: number;
   recipeEggSize: EggSize;
   method: string[];
-  ovenTemperatureC: number | null;
-  fanOven: boolean;
-  bakeMinutes: number | null;
+  /** The recipe's oven settings, confirmed by the baker. */
+  oven: OvenSettings;
 }
 
 interface Props {
@@ -75,6 +75,9 @@ export function CheckScreen({ recipe, onBack, onConfirm }: Props) {
   });
   const [count, setCount] = useState(String(tin.count || 1));
   const [eggSize, setEggSize] = useState<EggSize | 'unknown'>(recipe.eggSize);
+  const [ovenTemp, setOvenTemp] = useState(recipe.ovenTemperatureC?.toString() ?? '');
+  const [ovenType, setOvenType] = useState<'conventional' | 'fan'>(recipe.fanOven ? 'fan' : 'conventional');
+  const [bakeTime, setBakeTime] = useState(recipe.bakeMinutes?.toString() ?? '');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const update = (key: number, patch: Partial<Row>) =>
@@ -101,6 +104,10 @@ export function CheckScreen({ recipe, onBack, onConfirm }: Props) {
     if (tinCount === null || tinCount < 1 || tinCount > 4 || !Number.isInteger(tinCount)) {
       next.count = 'Enter how many tins, from 1 to 4.';
     }
+    const temp = parseMeasurement(ovenTemp);
+    if (temp === null || temp < 100 || temp > 250) next.ovenTemp = 'Enter the oven temperature from the recipe in °C, like 180.';
+    const minutes = parseMeasurement(bakeTime);
+    if (minutes === null || minutes < 5 || minutes > 180) next.bakeTime = 'Enter the baking time from the recipe in minutes, like 25.';
     setErrors(next);
     if (Object.keys(next).length) {
       requestAnimationFrame(() =>
@@ -129,9 +136,7 @@ export function CheckScreen({ recipe, onBack, onConfirm }: Props) {
       sourceTinCount: shape === 'unknown' ? 1 : tinCount!,
       recipeEggSize: eggSize === 'unknown' ? 'medium' : eggSize,
       method: recipe.method,
-      ovenTemperatureC: recipe.ovenTemperatureC,
-      fanOven: recipe.fanOven,
-      bakeMinutes: recipe.bakeMinutes,
+      oven: { temperatureC: temp!, fan: ovenType === 'fan', minutes: minutes! },
     });
   }
 
@@ -290,6 +295,44 @@ export function CheckScreen({ recipe, onBack, onConfirm }: Props) {
             { value: 'unknown', label: 'Not stated' },
           ]}
         />
+
+        <section aria-labelledby={`${id}-oven`}>
+          <h2 id={`${id}-oven`}>The recipe’s oven settings</h2>
+          <p className="hint">We use these to work out your air fryer temperature and time.</p>
+          <SizeField
+            id={`${id}-temp`}
+            label="Oven temperature"
+            hint={recipe.ovenTemperatureC === null ? 'The recipe didn’t say. Use the temperature you’d normally bake it at.' : undefined}
+            unit="°C"
+            value={ovenTemp}
+            error={errors.ovenTemp}
+            onChange={setOvenTemp}
+          />
+          <Choice<'conventional' | 'fan'>
+            legend="Is that for a fan oven?"
+            name="oven-type"
+            inline
+            value={ovenType}
+            onChange={setOvenType}
+            options={[
+              { value: 'conventional', label: 'No, conventional' },
+              { value: 'fan', label: 'Yes, fan' },
+            ]}
+          />
+          <SizeField
+            id={`${id}-time`}
+            label="Baking time"
+            hint={
+              recipe.bakeMinutes === null
+                ? 'The recipe didn’t say. Use the longest time you’d normally bake it for.'
+                : 'If the recipe gives a range, use the longest time.'
+            }
+            unit="minutes"
+            value={bakeTime}
+            error={errors.bakeTime}
+            onChange={setBakeTime}
+          />
+        </section>
 
         <div className="actions">
           <button type="submit" className="button">

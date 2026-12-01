@@ -50,7 +50,7 @@ Accounts and storage; fruit cake, bread, cookies and pastry (apart from the bonu
 
 ## Assumptions we can't yet prove
 
-1. **Biggest risk:** time and temperature rules can be estimated reliably across air fryer brands. We have one machine's evidence so far: a Ninja Double Stack at 120–140°C for sponges and loaves (times not recorded), and 200°C for 35–40 minutes for the cheesecake.
+1. **Biggest risk:** the owner's air fryer rules work across brands. The rules, from the owner's own bakes: set the air fryer 20°C below the recipe's fan oven temperature (160°C → 140°C, 140°C → 120°C; conventional temperatures are taken as 20°C above fan), bake for 10 minutes less than the recipe, and only open the drawer in the final 5 minutes. The cheesecake card uses its own tested settings (200°C, 35–40 minutes).
 2. Photo measurement with a reference object is accurate to about 1cm.
 3. We can build and keep up a list of internal drawer sizes for about 20–30 popular UK models.
 4. The AI can reliably pull ingredients from links (some sites are paywalled or block access) and from cookbook photos.

@@ -160,11 +160,21 @@ describe('Recipe flow', () => {
     expect(screen.getByText('Converted 8oz to 225g')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: /amount of butter/i })).toHaveValue('225');
 
-    // The baker corrects a misread amount.
+    // The baker corrects a misread amount, and the oven settings are filled in from the recipe.
     type(/amount of self-raising flour/i, '225');
+    expect(screen.getByRole('textbox', { name: /oven temperature/i })).toHaveValue('180');
+    expect(screen.getByRole('textbox', { name: /baking time/i })).toHaveValue('25');
     click(/scale my recipe/i);
 
     expect(screen.getByRole('heading', { level: 1, name: /victoria sponge/i })).toBeInTheDocument();
+    // 180°C conventional → 160°C fan → 140°C; 25 minutes → 15, check from 10.
+    expect(screen.getByText(/air fryer 140°c · 15 min/i)).toBeInTheDocument();
+    expect(screen.getByText('10 minutes')).toBeInTheDocument();
+    expect(screen.getByText('Cream the butter and sugar.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /save as image/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /print/i })).toBeInTheDocument();
+    type(/what worked in your air fryer/i, 'Done at 14 minutes');
+    expect(screen.getByText('Done at 14 minutes', { selector: '.notes-print' })).toBeInTheDocument();
     expect(screen.getByText('2 large eggs').closest('li')).toHaveTextContent(/^2 large eggs$/);
     expect(screen.getAllByText('130g')).toHaveLength(3);
     expect(screen.getByText('icing sugar, to dust')).toBeInTheDocument();
@@ -205,8 +215,10 @@ describe('Recipe flow', () => {
     click(/read my recipe/i);
     await screen.findByRole('heading', { level: 1, name: /check the ingredients/i });
     type(/amount of butter/i, '');
+    type(/baking time/i, '');
     click(/scale my recipe/i);
     expect(screen.getByRole('textbox', { name: /amount of butter/i })).toHaveAccessibleDescription(/enter an amount/i);
+    expect(screen.getByRole('textbox', { name: /baking time/i })).toHaveAccessibleDescription(/in minutes/i);
     await expectAccessible(document.body);
   });
 });
@@ -225,6 +237,7 @@ describe('Bonus cheesecake', () => {
     expect(screen.getByText('3')).toBeInTheDocument();
     expect(screen.getByText('medium eggs')).toBeInTheDocument();
     expect(screen.getByText(/very dark and cracked/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /save as image/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /ravneet gill/i })).toHaveAttribute(
       'href',
       'https://www.theguardian.com/food/2025/mar/03/ravneet-gills-recipe-for-basque-cheesecake',
