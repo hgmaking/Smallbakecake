@@ -58,6 +58,8 @@ Accounts and storage; fruit cake, bread, cookies and pastry (apart from the bonu
 6. The per-recipe AI cost is affordable. Who pays is still open.
 7. Bakers will use a card saved as an image instead of saving recipes in the app.
 8. A 15cm Basque cheesecake fits most popular drawers with enough height. This is confirmed on the owner's machine (photo of the risen bake below the drawer rim).
+9. UK eggs weigh about 52g (medium), 60g (large) and 68g (very large) out of the shell, and recipes use medium eggs unless they say otherwise.
+10. Batter should fill no more than about two-thirds of a tin's depth.
 
 ## Open questions
 
