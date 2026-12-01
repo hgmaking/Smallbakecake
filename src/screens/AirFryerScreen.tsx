@@ -11,6 +11,8 @@ export interface ChosenAirFryer {
 }
 
 interface Props {
+  /** Shown above the heading, e.g. "Step 1 of 4". */
+  stepLabel?: string;
   onBack: () => void;
   onContinue: (airFryer: ChosenAirFryer) => void;
 }
@@ -28,7 +30,7 @@ const DIMENSIONS: { key: Dimension; label: string; hint: string }[] = [
   },
 ];
 
-export function AirFryerScreen({ onBack, onContinue }: Props) {
+export function AirFryerScreen({ stepLabel = 'Step 1 of 4', onBack, onContinue }: Props) {
   const [method, setMethod] = useState<Method | null>(null);
   const [modelId, setModelId] = useState<string | null>(null);
   const [unit, setUnit] = useState<LengthUnit>('cm');
@@ -65,7 +67,7 @@ export function AirFryerScreen({ onBack, onContinue }: Props) {
 
   return (
     <>
-      <ScreenHeading step="Step 1 of 4">Your air fryer</ScreenHeading>
+      <ScreenHeading step={stepLabel}>Your air fryer</ScreenHeading>
       <p className="lede">We need to know how much room there is for a tin.</p>
 
       <form ref={formRef} onSubmit={submit} noValidate>

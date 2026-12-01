@@ -17,7 +17,7 @@ const steps = [
   },
 ];
 
-export function HomeScreen({ onStart }: { onStart: () => void }) {
+export function HomeScreen({ onStart, onCheesecake }: { onStart: () => void; onCheesecake: () => void }) {
   return (
     <>
       <h1>Small cakes, baked in your air fryer</h1>
@@ -33,6 +33,18 @@ export function HomeScreen({ onStart }: { onStart: () => void }) {
           Start
         </button>
       </div>
+
+      <section aria-labelledby="bonus-heading" className="bonus">
+        <p className="step-count">Bonus recipe</p>
+        <h2 id="bonus-heading">Small Basque cheesecake</h2>
+        <p>
+          A burnt-top cheesecake for a 15cm tin, tested in an air fryer at 200°C. Creamy in the middle, dark and
+          crackly on top.
+        </p>
+        <button type="button" className="button button--secondary" onClick={onCheesecake}>
+          Make the cheesecake
+        </button>
+      </section>
 
       <section aria-labelledby="how-heading">
         <h2 id="how-heading">How it works</h2>

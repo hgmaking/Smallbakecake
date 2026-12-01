@@ -589,3 +589,39 @@ input:disabled {
   font-weight: 700;
   margin-right: 4px;
 }
+
+/* ---------- Recipe cards ---------- */
+
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 8px;
+  font-weight: 650;
+}
+
+.method {
+  margin: 0 0 16px;
+  padding-left: 1.4em;
+}
+
+.method li {
+  margin-bottom: 12px;
+}
+
+.method li::marker {
+  font-weight: 700;
+}
+
+.bonus {
+  margin-top: 32px;
+  padding: 20px;
+  border: 2px solid var(--text);
+  box-shadow: 8px 8px 0 var(--neon);
+}
+
+.bonus h2 {
+  margin-top: 0;
+  border: 0;
+  padding: 0;
+}

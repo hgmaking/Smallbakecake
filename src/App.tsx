@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { type ParsedRecipe } from './recipe/schema';
 import { AirFryerScreen, type ChosenAirFryer } from './screens/AirFryerScreen';
 import { CheckScreen, type CheckedRecipe } from './screens/CheckScreen';
+import { CheesecakeScreen } from './screens/CheesecakeScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { RecipeScreen } from './screens/RecipeScreen';
 import { ScaledScreen } from './screens/ScaledScreen';
 import { TinScreen, type ChosenTin } from './screens/TinScreen';
 
-type Screen = 'home' | 'airfryer' | 'tin' | 'recipe' | 'check' | 'scaled';
+type Screen = 'home' | 'airfryer' | 'tin' | 'recipe' | 'check' | 'scaled' | 'cheesecake-airfryer' | 'cheesecake';
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('home');
@@ -32,7 +33,29 @@ export default function App() {
         </p>
       </header>
       <main id="main">
-        {screen === 'home' && <HomeScreen onStart={() => setScreen('airfryer')} />}
+        {screen === 'home' && (
+          <HomeScreen
+            onStart={() => setScreen('airfryer')}
+            onCheesecake={() => setScreen(airFryer ? 'cheesecake' : 'cheesecake-airfryer')}
+          />
+        )}
+        {screen === 'cheesecake-airfryer' && (
+          <AirFryerScreen
+            stepLabel="Bonus recipe"
+            onBack={() => setScreen('home')}
+            onContinue={(chosen) => {
+              setAirFryer(chosen);
+              setScreen('cheesecake');
+            }}
+          />
+        )}
+        {screen === 'cheesecake' && airFryer && (
+          <CheesecakeScreen
+            airFryer={airFryer}
+            onChangeAirFryer={() => setScreen('cheesecake-airfryer')}
+            onHome={() => setScreen('home')}
+          />
+        )}
         {screen === 'airfryer' && (
           <AirFryerScreen
             onBack={() => setScreen('home')}

@@ -210,3 +210,49 @@ describe('Recipe flow', () => {
     await expectAccessible(document.body);
   });
 });
+
+describe('Bonus cheesecake', () => {
+  it('opens from the start page and checks it fits the Double Stack', async () => {
+    const { container } = render(<App />);
+    click(/make the cheesecake/i);
+    expect(screen.getByText('Bonus recipe')).toBeInTheDocument();
+    choose(/choose my model/i);
+    choose(/ninja double stack pro/i);
+    click(/continue/i);
+
+    expect(screen.getByRole('heading', { level: 1, name: /small basque cheesecake/i })).toHaveFocus();
+    expect(screen.getByText(/fits your air fryer/i)).toBeInTheDocument();
+    expect(screen.getByText('3')).toBeInTheDocument();
+    expect(screen.getByText('medium eggs')).toBeInTheDocument();
+    expect(screen.getByText(/very dark and cracked/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /ravneet gill/i })).toHaveAttribute(
+      'href',
+      'https://www.theguardian.com/food/2025/mar/03/ravneet-gills-recipe-for-basque-cheesecake',
+    );
+    await expectAccessible(container);
+  });
+
+  it('warns when the drawer is too low for the cheesecake to rise', () => {
+    render(<App />);
+    click(/make the cheesecake/i);
+    choose(/enter measurements/i);
+    type(/width/i, '20');
+    type(/length/i, '20');
+    type(/height/i, '9');
+    click(/continue/i);
+    expect(screen.getByText(/may not fit/i)).toBeInTheDocument();
+    expect(screen.getByText(/needs about 10.5cm of height/i)).toBeInTheDocument();
+  });
+
+  it('skips the air fryer step when it’s already known', () => {
+    render(<App />);
+    click(/start/i);
+    choose(/choose my model/i);
+    choose(/ninja double stack pro/i);
+    click(/continue/i);
+    click(/back/i);
+    click(/back/i);
+    click(/make the cheesecake/i);
+    expect(screen.getByRole('heading', { level: 1, name: /small basque cheesecake/i })).toBeInTheDocument();
+  });
+});
