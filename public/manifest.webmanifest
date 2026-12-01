@@ -1,0 +1,10 @@
+{
+  "name": "Small Bake",
+  "short_name": "Small Bake",
+  "description": "Scale your favourite cake recipe to a small tin and bake it in your air fryer.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf6ee",
+  "theme_color": "#fbf6ee",
+  "lang": "en-GB"
+}

@@ -1,0 +1,143 @@
+:root {
+  --bg: #fbf6ee;
+  --surface: #ffffff;
+  --text: #2b211a;
+  --muted: #5e5046;
+  --accent: #9a4a1c;
+  --accent-text: #ffffff;
+  --border: #e4d8c8;
+  --focus: #1f5fbf;
+  --radius: 14px;
+  --tap: 48px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #1f1a16;
+    --surface: #2a231e;
+    --text: #f5ece1;
+    --muted: #c9b9a8;
+    --accent: #f0a36d;
+    --accent-text: #1f1a16;
+    --border: #43382f;
+    --focus: #8cb4ff;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #1f1a16;
+  --surface: #2a231e;
+  --text: #f5ece1;
+  --muted: #c9b9a8;
+  --accent: #f0a36d;
+  --accent-text: #1f1a16;
+  --border: #43382f;
+  --focus: #8cb4ff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 112.5%; /* 18px base: readable at arm's length in the kitchen */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 16px 48px;
+}
+
+.site-header {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.wordmark {
+  margin: 0;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  margin: 0 0 12px;
+}
+
+h2 {
+  font-size: 1.3rem;
+  margin: 32px 0 12px;
+}
+
+h3 {
+  font-size: 1.05rem;
+  margin: 0 0 4px;
+}
+
+.lede {
+  margin: 0 0 12px;
+}
+
+.principle {
+  margin: 0;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.steps li {
+  counter-increment: step;
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 16px 16px 64px;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.steps p {
+  margin: 0;
+  color: var(--muted);
+}
