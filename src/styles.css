@@ -170,3 +170,303 @@ mark {
   margin: 0;
   color: var(--muted);
 }
+
+/* ---------- Screens and forms ---------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+h1:focus {
+  outline: none;
+}
+
+h1:focus-visible {
+  outline: 3px solid var(--focus);
+}
+
+.step-count {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hint {
+  display: block;
+  margin: 2px 0 8px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.error {
+  margin: 4px 0 8px;
+  font-weight: 650;
+}
+
+.error::before {
+  content: '! ';
+  display: inline-grid;
+  place-items: center;
+  width: 1.3em;
+  height: 1.3em;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--neon);
+  color: var(--on-neon);
+  font-size: 0.85em;
+}
+
+.field--error {
+  border-left: 4px solid var(--neon);
+  padding-left: 12px;
+}
+
+form {
+  margin-top: 24px;
+}
+
+.field {
+  margin: 0 0 20px;
+}
+
+.field label {
+  display: block;
+  font-weight: 650;
+}
+
+.measure {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+input[type='text'] {
+  width: 7.5rem;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 1.15rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 2px solid var(--text);
+  border-radius: 0;
+}
+
+input[aria-invalid='true'] {
+  border-width: 3px;
+}
+
+.measure-unit {
+  font-size: 1.05rem;
+}
+
+fieldset.choice {
+  border: 0;
+  margin: 0 0 24px;
+  padding: 0;
+  min-width: 0;
+}
+
+fieldset.choice.field--error {
+  padding-left: 12px;
+}
+
+.choice legend {
+  font-weight: 650;
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.choice-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: var(--tap);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border: 2px solid var(--hairline);
+  cursor: pointer;
+}
+
+.choice-option:has(input:checked) {
+  border-color: var(--text);
+  box-shadow: inset 6px 0 0 var(--neon);
+}
+
+.choice--inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice--inline legend {
+  width: 100%;
+}
+
+.choice--inline .choice-option {
+  margin: 0;
+  align-items: center;
+}
+
+.choice-option input {
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+  flex: none;
+  accent-color: var(--text);
+}
+
+.choice-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.choice-text .hint {
+  margin: 2px 0 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 28px 0 8px;
+}
+
+.button {
+  min-height: var(--tap);
+  padding: 10px 28px;
+  font: inherit;
+  font-weight: 650;
+  font-size: 1.05rem;
+  color: var(--bg);
+  background: var(--text);
+  border: 2px solid var(--text);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.button:hover {
+  box-shadow: 0 0 0 3px var(--neon);
+}
+
+.button--secondary {
+  color: var(--text);
+  background: transparent;
+}
+
+.link-button {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--neon);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  min-height: 32px;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--neon);
+  text-underline-offset: 3px;
+}
+
+.notice {
+  margin: 20px 0;
+  padding: 16px;
+  border: 2px solid var(--text);
+}
+
+.notice p,
+.notice ul {
+  margin: 0 0 8px;
+}
+
+.notice > :last-child {
+  margin-bottom: 0;
+}
+
+.notice-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.notice--good {
+  box-shadow: inset 8px 0 0 var(--neon);
+  padding-left: 24px;
+}
+
+.notice--problem {
+  border-style: dashed;
+}
+
+.tin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tin-card {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.shop-label {
+  margin: 8px 0 4px;
+  font-weight: 650;
+}
+
+.shop-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 16px;
+  padding: 0;
+}
+
+.shop-links a {
+  display: inline-block;
+  min-height: var(--tap);
+  line-height: var(--tap);
+}
+
+.summary {
+  margin: 16px 0;
+}
+
+.summary div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.summary dt {
+  font-weight: 650;
+}
+
+.summary dd {
+  margin: 0;
+}
+
+/* Instrument Serif's 1 looks like an l, so sizes and amounts use the body font. */
+.tin-card h3 {
+  font-family: var(--font-body);
+  font-weight: 650;
+  font-size: 1.2rem;
+  letter-spacing: 0;
+}

@@ -1,23 +1,22 @@
-const steps = [
-  {
-    title: 'Your air fryer',
-    detail: 'Pick your model or enter the drawer size, so we know how much room there is.',
-  },
-  {
-    title: 'Your tin',
-    detail: 'Tell us the tin you have, or we’ll suggest one that fits and where to buy it.',
-  },
-  {
-    title: 'Your recipe',
-    detail: 'Paste it, share a link or take a photo. You check the ingredients before we scale them.',
-  },
-  {
-    title: 'Your recipe card',
-    detail: 'Whole eggs, a starting time and temperature, when to check, and how to tell it’s done.',
-  },
-];
+import { useState } from 'react';
+import { AirFryerScreen, type ChosenAirFryer } from './screens/AirFryerScreen';
+import { HomeScreen } from './screens/HomeScreen';
+import { SummaryScreen } from './screens/SummaryScreen';
+import { TinScreen, type ChosenTin } from './screens/TinScreen';
+
+type Screen = 'home' | 'airfryer' | 'tin' | 'summary';
 
 export default function App() {
+  const [screen, setScreen] = useState<Screen>('home');
+  const [airFryer, setAirFryer] = useState<ChosenAirFryer | null>(null);
+  const [tin, setTin] = useState<ChosenTin | null>(null);
+
+  function startAgain() {
+    setAirFryer(null);
+    setTin(null);
+    setScreen('home');
+  }
+
   return (
     <div className="page">
       <header className="site-header">
@@ -26,26 +25,34 @@ export default function App() {
         </p>
       </header>
       <main id="main">
-        <h1>Small cakes, baked in your air fryer</h1>
-        <p className="lede">
-          Bring a recipe you love. We’ll scale it to a small tin and give you a starting time and
-          temperature you can trust.
-        </p>
-        <p className="principle">
-          Experiment with the <mark>flavours</mark>, not the baking.
-        </p>
-
-        <section aria-labelledby="how-heading">
-          <h2 id="how-heading">How it works</h2>
-          <ol className="steps">
-            {steps.map((step) => (
-              <li key={step.title}>
-                <h3>{step.title}</h3>
-                <p>{step.detail}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
+        {screen === 'home' && <HomeScreen onStart={() => setScreen('airfryer')} />}
+        {screen === 'airfryer' && (
+          <AirFryerScreen
+            onBack={() => setScreen('home')}
+            onContinue={(chosen) => {
+              setAirFryer(chosen);
+              setScreen('tin');
+            }}
+          />
+        )}
+        {screen === 'tin' && airFryer && (
+          <TinScreen
+            airFryer={airFryer}
+            onBack={() => setScreen('airfryer')}
+            onContinue={(chosen) => {
+              setTin(chosen);
+              setScreen('summary');
+            }}
+          />
+        )}
+        {screen === 'summary' && airFryer && tin && (
+          <SummaryScreen
+            airFryer={airFryer}
+            tin={tin}
+            onBack={() => setScreen('tin')}
+            onStartAgain={startAgain}
+          />
+        )}
       </main>
     </div>
   );
