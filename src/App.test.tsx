@@ -188,6 +188,35 @@ describe('Recipe flow', () => {
     expect(screen.getByText('2 medium eggs')).toBeInTheDocument();
   });
 
+  it('splits a pasted ingredient list into rows and marks what needs checking', async () => {
+    goToRecipe();
+    const list = '225g (8oz) butter, softened\n225g/8oz caster sugar\n4 large eggs\n1 cup self-raising flour\nicing sugar, to dust';
+    fireEvent.paste(screen.getByRole('textbox', { name: /paste the ingredient list/i }), {
+      clipboardData: { getData: () => list },
+    });
+
+    expect(screen.getByText(/we found 5 ingredients\. 1 needs checking/i)).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /^ingredient 1$/i })).toHaveValue('butter, softened');
+    expect(screen.getByRole('textbox', { name: /amount of butter/i })).toHaveValue('225');
+    expect(screen.getByRole('combobox', { name: /unit for eggs/i })).toHaveValue('egg');
+    expect(screen.getByRole('radio', { name: /^large$/i })).toBeChecked();
+    expect(screen.getByText(/cups aren’t used here/i)).toBeInTheDocument();
+    await expectAccessible(document.body);
+
+    // Fixing the cups row clears the mark.
+    type(/^ingredient 4$/i, 'self-raising flour');
+    type(/amount of self-raising flour/i, '225');
+    expect(screen.queryByText(/cups aren’t used here/i)).not.toBeInTheDocument();
+
+    choose(/^round$/i);
+    type(/diameter/i, '20');
+    type(/oven temperature/i, '160');
+    type(/baking time/i, '25');
+    click(/scale my recipe/i);
+    expect(screen.getAllByText('130g')).toHaveLength(3);
+    expect(screen.getByText('icing sugar, to dust')).toBeInTheDocument();
+  });
+
   it('converts ounces, inches and gas marks', () => {
     goToRecipe();
     typeVictoriaSponge({ imperial: true });

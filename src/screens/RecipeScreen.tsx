@@ -4,6 +4,7 @@ import { ScreenHeading } from '../components/ScreenHeading';
 import { parseMeasurement, toCm, type LengthUnit } from '../components/units';
 import { suggestMinutes, suggestTemperatureC, type AirFryerSettings } from '../baking/airFryerSettings';
 import { toFanC, toMetric, type EntryUnit, type OvenScale } from '../recipe/conversions';
+import { splitIngredients } from '../recipe/splitIngredients';
 import { type EggSize } from '../scaling/eggs';
 import { type Ingredient } from '../scaling/scaleRecipe';
 import { DEFAULT_SOURCE_TIN, describeTin, type Tin } from '../scaling/tins';
@@ -31,6 +32,8 @@ interface Row {
   name: string;
   quantity: string;
   unit: RowUnit;
+  /** Why a pasted line needs checking. Cleared once the baker edits the row. */
+  problem?: string;
 }
 
 type ShapeChoice = Tin['shape'] | 'unknown';
@@ -38,6 +41,8 @@ type ShapeChoice = Tin['shape'] | 'unknown';
 /** Everything typed into the form, kept so going back doesn't lose it. */
 export interface RecipeDraft {
   title: string;
+  /** The ingredient list as pasted. */
+  pasted: string;
   rows: Row[];
   shape: ShapeChoice | null;
   tinUnit: LengthUnit;
@@ -90,6 +95,7 @@ const blankRow = (unit: RowUnit = 'g'): Row => ({ key: nextKey++, name: '', quan
 function emptyDraft(): RecipeDraft {
   return {
     title: '',
+    pasted: '',
     rows: [blankRow(), blankRow(), blankRow('egg'), blankRow()],
     shape: null,
     tinUnit: 'cm',
@@ -112,7 +118,42 @@ export function RecipeScreen({ tin: bakerTin, initial, onBack, onConfirm }: Prop
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = (patch: Partial<RecipeDraft>) => setDraft((d) => ({ ...d, ...patch }));
   const updateRow = (key: number, patch: Partial<Row>) =>
-    setDraft((d) => ({ ...d, rows: d.rows.map((r) => (r.key === key ? { ...r, ...patch } : r)) }));
+    setDraft((d) => ({ ...d, rows: d.rows.map((r) => (r.key === key ? { ...r, ...patch, problem: undefined } : r)) }));
+  const [splitMessage, setSplitMessage] = useState('');
+  const canReadClipboard = typeof navigator !== 'undefined' && typeof navigator.clipboard?.readText === 'function';
+
+  /** Splits the pasted list into rows, replacing the rows below. */
+  function fillFromText(text: string) {
+    const { rows: split, eggSize } = splitIngredients(text);
+    if (split.length === 0) {
+      setSplitMessage('We couldn’t find any ingredients. Paste the list with one ingredient per line.');
+      return;
+    }
+    setDraft((d) => ({
+      ...d,
+      pasted: text,
+      rows: split.map((r) => ({ key: nextKey++, ...r })),
+      eggSize: d.eggSize === 'unknown' && eggSize ? eggSize : d.eggSize,
+    }));
+    setErrors({});
+    const toCheck = split.filter((r) => r.problem).length;
+    const found = split.length === 1 ? 'We found 1 ingredient.' : `We found ${split.length} ingredients.`;
+    setSplitMessage(
+      toCheck === 0
+        ? `${found} Check them below.`
+        : `${found} ${toCheck === 1 ? '1 needs' : `${toCheck} need`} checking, marked below.`,
+    );
+  }
+
+  async function pasteFromClipboard() {
+    try {
+      const text = await navigator.clipboard.readText();
+      set({ pasted: text });
+      fillFromText(text);
+    } catch {
+      setSplitMessage('Your browser didn’t let us paste. Paste into the box instead, then choose “Fill in the ingredients”.');
+    }
+  }
 
   const { rows, shape, size, tinUnit } = draft;
 
@@ -208,8 +249,8 @@ export function RecipeScreen({ tin: bakerTin, initial, onBack, onConfirm }: Prop
     <>
       <ScreenHeading step="Step 3 of 4">Your recipe</ScreenHeading>
       <p className="lede">
-        Type in the recipe you’d like to bake, as it’s written. We’ll scale it to your tin and work out the air fryer
-        settings.
+        Copy the ingredient list from the recipe you’d like to bake and paste it in. We’ll split it up, scale it to
+        your tin and work out the air fryer settings.
       </p>
 
       <form ref={formRef} onSubmit={submit} noValidate>
@@ -226,8 +267,49 @@ export function RecipeScreen({ tin: bakerTin, initial, onBack, onConfirm }: Prop
 
         <section aria-labelledby={`${id}-ingredients`}>
           <h2 id={`${id}-ingredients`}>Ingredients</h2>
+          <div className="field">
+            <label htmlFor={`${id}-pasted`}>Paste the ingredient list</label>
+            <p className="hint" id={`${id}-pasted-hint`}>
+              Copy the whole list from the recipe, one ingredient per line.
+            </p>
+            <textarea
+              id={`${id}-pasted`}
+              rows={6}
+              value={draft.pasted}
+              onChange={(e) => set({ pasted: e.target.value })}
+              onPaste={(e) => {
+                // Pasting into an empty box fills in the ingredients straight away.
+                const box = e.currentTarget;
+                const replacesAll = box.value === '' || (box.selectionStart === 0 && box.selectionEnd === box.value.length);
+                const text = e.clipboardData.getData('text');
+                if (replacesAll && text.trim()) {
+                  e.preventDefault();
+                  set({ pasted: text });
+                  fillFromText(text);
+                }
+              }}
+              aria-describedby={`${id}-pasted-hint`}
+            />
+            <div className="actions actions--inline">
+              {canReadClipboard && (
+                <button type="button" className="button" onClick={pasteFromClipboard}>
+                  Paste
+                </button>
+              )}
+              <button
+                type="button"
+                className="button button--secondary"
+                onClick={() => fillFromText(draft.pasted)}
+              >
+                Fill in the ingredients
+              </button>
+            </div>
+            <p className="hint split-message" role="status">
+              {splitMessage}
+            </p>
+          </div>
           <p className="hint">
-            One ingredient per row, in the units the recipe uses. If it uses cups, check the packet or weigh it in
+            Check each row, or type ingredients in by hand. If the recipe uses cups, check the packet or weigh it in
             grams.
           </p>
           {errors.rows && (
@@ -241,12 +323,14 @@ export function RecipeScreen({ tin: bakerTin, initial, onBack, onConfirm }: Prop
               const label = row.name.trim() || `ingredient ${index + 1}`;
               const nameError = errors[`name-${row.key}`];
               const qtyError = errors[`qty-${row.key}`];
+              const check = !nameError && !qtyError ? row.problem : undefined;
               return (
-                <li key={row.key} className={`ingredient-row${nameError || qtyError ? ' field--error' : ''}`}>
+                <li key={row.key} className={`ingredient-row${nameError || qtyError || check ? ' field--error' : ''}`}>
                   <label htmlFor={`${id}-name-${row.key}`} className="visually-hidden">
                     Ingredient {index + 1}
                   </label>
                   {nameError && <RowError id={`${id}-name-${row.key}-error`} message={nameError} />}
+                  {check && <RowError id={`${id}-name-${row.key}-check`} message={check} prefix="Check: " />}
                   <input
                     id={`${id}-name-${row.key}`}
                     type="text"
@@ -255,7 +339,9 @@ export function RecipeScreen({ tin: bakerTin, initial, onBack, onConfirm }: Prop
                     value={row.name}
                     onChange={(e) => updateRow(row.key, { name: e.target.value })}
                     aria-invalid={nameError ? true : undefined}
-                    aria-describedby={nameError ? `${id}-name-${row.key}-error` : undefined}
+                    aria-describedby={
+                      nameError ? `${id}-name-${row.key}-error` : check ? `${id}-name-${row.key}-check` : undefined
+                    }
                   />
                   {qtyError && <RowError id={`${id}-qty-${row.key}-error`} message={qtyError} />}
                   <div className="ingredient-amount">
@@ -508,10 +594,10 @@ function TinSummary({
   );
 }
 
-function RowError({ id, message }: { id: string; message: string }) {
+function RowError({ id, message, prefix = 'Error: ' }: { id: string; message: string; prefix?: string }) {
   return (
     <p className="error" id={id}>
-      <span className="visually-hidden">Error: </span>
+      <span className="visually-hidden">{prefix}</span>
       {message}
     </p>
   );

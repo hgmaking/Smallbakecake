@@ -701,3 +701,11 @@ input:disabled {
 .summary + .link-button {
   margin-bottom: 28px;
 }
+
+.actions--inline {
+  margin: 12px 0 0;
+}
+
+.split-message:empty {
+  display: none;
+}
