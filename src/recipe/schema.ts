@@ -35,11 +35,12 @@ export const ParsedRecipeSchema = z.object({
       .describe('How many tins the recipe uses, e.g. 2 for a sandwich cake baked in two tins. 1 if unknown.'),
   }),
   eggSize: z.enum(['medium', 'large', 'very large', 'unknown']),
-  ovenTemperatureC: z
+  fanOvenTemperatureC: z
     .number()
     .nullable()
-    .describe('Conventional (not fan) oven temperature in °C as given; convert from °F or gas mark.'),
-  fanOven: z.boolean().describe('True if the recipe temperature is for a fan oven.'),
+    .describe(
+      'The fan oven temperature in °C. If the recipe only gives a conventional temperature, subtract 20°C. Convert °F and gas marks. Null if no temperature is given.',
+    ),
   bakeMinutes: z.number().nullable().describe('Longest stated baking time in minutes.'),
   method: z.array(z.string()).describe('The method steps, in order, as written.'),
   conversions: z

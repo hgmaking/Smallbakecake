@@ -123,8 +123,7 @@ describe('Recipe flow', () => {
     ],
     sourceTin: { shape: 'round', diameterCm: 20, sideCm: null, lengthCm: null, widthCm: null, count: 1 },
     eggSize: 'medium',
-    ovenTemperatureC: 180,
-    fanOven: false,
+    fanOvenTemperatureC: 160,
     bakeMinutes: 25,
     method: ['Cream the butter and sugar.'],
     conversions: ['Converted 8oz to 225g'],
@@ -162,12 +161,18 @@ describe('Recipe flow', () => {
 
     // The baker corrects a misread amount, and the oven settings are filled in from the recipe.
     type(/amount of self-raising flour/i, '225');
-    expect(screen.getByRole('textbox', { name: /oven temperature/i })).toHaveValue('180');
-    expect(screen.getByRole('textbox', { name: /baking time/i })).toHaveValue('25');
+    // Both tins are summarised, not asked for again.
+    expect(screen.getByText('15cm (6in) round, from step 2')).toBeInTheDocument();
+    expect(screen.getByText('One 20cm (8in) round tin')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /diameter/i })).not.toBeInTheDocument();
+    // Air fryer settings are suggested: 160°C fan − 20 = 140°C, 25 − 10 = 15 minutes.
+    expect(screen.getByRole('textbox', { name: /air fryer temperature/i })).toHaveValue('140');
+    expect(screen.getByRole('textbox', { name: /air fryer time/i })).toHaveValue('15');
+    expect(screen.getByText(/the recipe says 160°c fan, so we suggest 140°c/i)).toBeInTheDocument();
     click(/scale my recipe/i);
 
     expect(screen.getByRole('heading', { level: 1, name: /victoria sponge/i })).toBeInTheDocument();
-    // 180°C conventional → 160°C fan → 140°C; 25 minutes → 15, check from 10.
+    // 160°C fan → 140°C; 25 minutes → 15, check from 10.
     expect(screen.getByText(/air fryer 140°c · 15 min/i)).toBeInTheDocument();
     expect(screen.getByText('10 minutes')).toBeInTheDocument();
     expect(screen.getByText('Cream the butter and sugar.')).toBeInTheDocument();
@@ -182,6 +187,37 @@ describe('Recipe flow', () => {
     // Choosing medium eggs rescales the recipe.
     choose(/^medium$/i);
     expect(screen.getByText('2 medium eggs')).toBeInTheDocument();
+  });
+
+  it('uses the baker’s own air fryer settings and recipe tin when they change them', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ok: true, recipe: parsed }))));
+    await goToRecipe();
+    choose(/paste the recipe/i);
+    type(/^recipe$/i, '225g butter, 225g caster sugar, 4 eggs, 225g SR flour.');
+    click(/read my recipe/i);
+    await screen.findByRole('heading', { level: 1, name: /check the ingredients/i });
+    type(/air fryer temperature/i, '135');
+    type(/air fryer time/i, '18');
+    click(/change the recipe’s tin/i);
+    type(/number of tins/i, '2');
+    expect(screen.getByText('2 × 20cm (8in) round tins')).toBeInTheDocument();
+    click(/scale my recipe/i);
+    expect(screen.getByText(/air fryer 135°c · 18 min/i)).toBeInTheDocument();
+    expect(screen.getByText('13 minutes')).toBeInTheDocument();
+  });
+
+  it('asks for settings the recipe didn’t give', async () => {
+    const noOven = { ...parsed, fanOvenTemperatureC: null, bakeMinutes: null };
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ok: true, recipe: noOven }))));
+    await goToRecipe();
+    choose(/paste the recipe/i);
+    type(/^recipe$/i, '225g butter, 225g caster sugar, 4 eggs, 225g SR flour.');
+    click(/read my recipe/i);
+    await screen.findByRole('heading', { level: 1, name: /check the ingredients/i });
+    expect(screen.getByRole('textbox', { name: /air fryer temperature/i })).toHaveValue('');
+    expect(screen.getByRole('textbox', { name: /air fryer temperature/i })).toHaveAccessibleDescription(
+      /fan oven temperature minus 20°c/i,
+    );
   });
 
   it('shows the reader’s message when it can’t read a recipe', async () => {
@@ -215,11 +251,37 @@ describe('Recipe flow', () => {
     click(/read my recipe/i);
     await screen.findByRole('heading', { level: 1, name: /check the ingredients/i });
     type(/amount of butter/i, '');
-    type(/baking time/i, '');
+    type(/air fryer time/i, '');
     click(/scale my recipe/i);
     expect(screen.getByRole('textbox', { name: /amount of butter/i })).toHaveAccessibleDescription(/enter an amount/i);
-    expect(screen.getByRole('textbox', { name: /baking time/i })).toHaveAccessibleDescription(/in minutes/i);
+    expect(screen.getByRole('textbox', { name: /air fryer time/i })).toHaveAccessibleDescription(/in minutes/i);
     await expectAccessible(document.body);
+  });
+});
+
+describe('Remembering answers', () => {
+  it('keeps the air fryer and tin when the baker goes back', () => {
+    render(<App />);
+    click(/start/i);
+    choose(/enter measurements/i);
+    type(/width/i, '18');
+    type(/length/i, '21.5');
+    type(/height/i, '12.5');
+    click(/continue/i);
+    choose(/yes, i have a tin/i);
+    choose(/^round$/i);
+    type(/diameter/i, '15');
+    type(/depth/i, '7');
+    click(/check it fits/i);
+    click(/continue/i);
+
+    click(/back/i);
+    expect(screen.getByRole('heading', { level: 1, name: /your tin/i })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /diameter/i })).toHaveValue('15');
+    expect(screen.getByRole('status')).toHaveTextContent(/your tin fits/i);
+
+    click(/back/i);
+    expect(screen.getByRole('textbox', { name: /length/i })).toHaveValue('21.5');
   });
 });
 

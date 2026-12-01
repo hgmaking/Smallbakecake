@@ -1,48 +1,37 @@
 /**
  * Air fryer settings from a recipe's oven settings, using the product
  * owner's rules from their own bakes:
- * - temperature: 20°C below the fan oven temperature (160°C → 140°C, 140°C → 120°C)
- * - time: 10 minutes less than the recipe
+ * - temperature: always the fan oven temperature minus 20°C
+ *   (160°C fan → 140°C, 140°C fan → 120°C)
+ * - time: always 10 minutes less than the recipe
  * - only open the drawer in the final 5 minutes
  *
- * Recipes that only give a conventional temperature are taken as 20°C
- * hotter than fan, the usual UK conversion.
+ * The recipe reader gives the fan temperature; when a recipe only states a
+ * conventional temperature, it subtracts 20°C to get fan first.
  */
 
 export const AIR_FRYER_REDUCTION_C = 20;
-export const FAN_REDUCTION_C = 20;
 export const TIME_REDUCTION_MIN = 10;
 export const CHECK_WINDOW_MIN = 5;
-/** Shortest bake we'll suggest, so very short recipes still get a sensible check window. */
-export const MIN_BAKE_MIN = 10;
 
-export interface OvenSettings {
-  temperatureC: number;
-  /** True if temperatureC is for a fan oven. */
-  fan: boolean;
-  minutes: number;
+/** Suggested air fryer temperature, rounded to the 5°C steps air fryers use. */
+export function suggestTemperatureC(fanOvenC: number): number {
+  return Math.round((fanOvenC - AIR_FRYER_REDUCTION_C) / 5) * 5;
+}
+
+/** Suggested air fryer time in minutes. */
+export function suggestMinutes(recipeMinutes: number): number {
+  return Math.round(recipeMinutes) - TIME_REDUCTION_MIN;
+}
+
+/** When the drawer may first be opened: the final 5 minutes. */
+export function checkFromMinutes(minutes: number): number {
+  return Math.max(0, minutes - CHECK_WINDOW_MIN);
 }
 
 export interface AirFryerSettings {
   temperatureC: number;
   minutes: number;
-  /** Don't open the drawer before this many minutes. */
-  checkFromMinutes: number;
-  /** True if the time was raised to the minimum. */
-  raisedToMinimum: boolean;
-}
-
-export function airFryerSettings(oven: OvenSettings): AirFryerSettings {
-  const fanC = oven.fan ? oven.temperatureC : oven.temperatureC - FAN_REDUCTION_C;
-  const temperatureC = Math.round((fanC - AIR_FRYER_REDUCTION_C) / 5) * 5;
-  const reduced = Math.round(oven.minutes) - TIME_REDUCTION_MIN;
-  const minutes = Math.max(MIN_BAKE_MIN, reduced);
-  return {
-    temperatureC,
-    minutes,
-    checkFromMinutes: minutes - CHECK_WINDOW_MIN,
-    raisedToMinimum: reduced < MIN_BAKE_MIN,
-  };
 }
 
 /** Signs a sponge or loaf cake is baked. */

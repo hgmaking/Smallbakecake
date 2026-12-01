@@ -2,12 +2,13 @@ import { useId, useRef, useState, type FormEvent } from 'react';
 import { Choice } from '../components/Choice';
 import { ScreenHeading } from '../components/ScreenHeading';
 import { parseMeasurement } from '../components/units';
-import { type OvenSettings } from '../baking/airFryerSettings';
+import { suggestMinutes, suggestTemperatureC, type AirFryerSettings } from '../baking/airFryerSettings';
 import { type ParsedRecipe } from '../recipe/schema';
 import { type Unit } from '../scaling/amounts';
 import { type EggSize } from '../scaling/eggs';
 import { type Ingredient } from '../scaling/scaleRecipe';
-import { DEFAULT_SOURCE_TIN, type Tin } from '../scaling/tins';
+import { DEFAULT_SOURCE_TIN, describeTin, type Tin } from '../scaling/tins';
+import { type ChosenTin } from './TinScreen';
 
 /** The recipe after the baker has checked and corrected it. */
 export interface CheckedRecipe {
@@ -20,11 +21,15 @@ export interface CheckedRecipe {
   recipeEggSize: EggSize;
   method: string[];
   /** The recipe's oven settings, confirmed by the baker. */
-  oven: OvenSettings;
+  airFryer: AirFryerSettings;
+  /** The recipe's own settings, shown on the card for reference. */
+  recipeOven: { fanTemperatureC: number | null; minutes: number | null };
 }
 
 interface Props {
   recipe: ParsedRecipe;
+  /** The baker's tin from step 2. */
+  tin: ChosenTin;
   onBack: () => void;
   onConfirm: (checked: CheckedRecipe) => void;
 }
@@ -54,7 +59,7 @@ type ShapeChoice = Tin['shape'] | 'unknown';
 
 let nextKey = 0;
 
-export function CheckScreen({ recipe, onBack, onConfirm }: Props) {
+export function CheckScreen({ recipe, tin: bakerTin, onBack, onConfirm }: Props) {
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [rows, setRows] = useState<Row[]>(() =>
@@ -75,9 +80,18 @@ export function CheckScreen({ recipe, onBack, onConfirm }: Props) {
   });
   const [count, setCount] = useState(String(tin.count || 1));
   const [eggSize, setEggSize] = useState<EggSize | 'unknown'>(recipe.eggSize);
-  const [ovenTemp, setOvenTemp] = useState(recipe.ovenTemperatureC?.toString() ?? '');
-  const [ovenType, setOvenType] = useState<'conventional' | 'fan'>(recipe.fanOven ? 'fan' : 'conventional');
-  const [bakeTime, setBakeTime] = useState(recipe.bakeMinutes?.toString() ?? '');
+  const fanC = recipe.fanOvenTemperatureC;
+  const recipeMinutes = recipe.bakeMinutes;
+  const [fryerTemp, setFryerTemp] = useState(fanC === null ? '' : String(suggestTemperatureC(fanC)));
+  const [fryerTime, setFryerTime] = useState(
+    recipeMinutes === null || suggestMinutes(recipeMinutes) < 5 ? '' : String(suggestMinutes(recipeMinutes)),
+  );
+  // The recipe's tin is shown as a summary; the baker only edits it if it's wrong or incomplete.
+  const tinIncomplete =
+    (tin.shape === 'round' && tin.diameterCm === null) ||
+    (tin.shape === 'square' && tin.sideCm === null) ||
+    (tin.shape === 'rectangle' && (tin.lengthCm === null || tin.widthCm === null));
+  const [editingTin, setEditingTin] = useState(tinIncomplete);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const update = (key: number, patch: Partial<Row>) =>
@@ -104,10 +118,10 @@ export function CheckScreen({ recipe, onBack, onConfirm }: Props) {
     if (tinCount === null || tinCount < 1 || tinCount > 4 || !Number.isInteger(tinCount)) {
       next.count = 'Enter how many tins, from 1 to 4.';
     }
-    const temp = parseMeasurement(ovenTemp);
-    if (temp === null || temp < 100 || temp > 250) next.ovenTemp = 'Enter the oven temperature from the recipe in °C, like 180.';
-    const minutes = parseMeasurement(bakeTime);
-    if (minutes === null || minutes < 5 || minutes > 180) next.bakeTime = 'Enter the baking time from the recipe in minutes, like 25.';
+    const temp = parseMeasurement(fryerTemp);
+    if (temp === null || temp < 80 || temp > 230) next.fryerTemp = 'Enter the air fryer temperature in °C, like 140.';
+    const minutes = parseMeasurement(fryerTime);
+    if (minutes === null || minutes < 5 || minutes > 180) next.fryerTime = 'Enter the air fryer time in minutes, like 15.';
     setErrors(next);
     if (Object.keys(next).length) {
       requestAnimationFrame(() =>
@@ -136,7 +150,8 @@ export function CheckScreen({ recipe, onBack, onConfirm }: Props) {
       sourceTinCount: shape === 'unknown' ? 1 : tinCount!,
       recipeEggSize: eggSize === 'unknown' ? 'medium' : eggSize,
       method: recipe.method,
-      oven: { temperatureC: temp!, fan: ovenType === 'fan', minutes: minutes! },
+      airFryer: { temperatureC: temp!, minutes: minutes! },
+      recipeOven: { fanTemperatureC: fanC, minutes: recipeMinutes },
     });
   }
 
@@ -239,8 +254,29 @@ export function CheckScreen({ recipe, onBack, onConfirm }: Props) {
         </section>
 
         <section aria-labelledby={`${id}-tin`}>
-          <h2 id={`${id}-tin`}>The recipe’s tin</h2>
-          <p className="hint">The tin the original recipe is written for, so we can scale it to yours.</p>
+          <h2 id={`${id}-tin`}>Tins</h2>
+          <dl className="summary">
+            <div>
+              <dt>Your tin</dt>
+              <dd>{bakerTin.label}, from step 2</dd>
+            </div>
+            <div>
+              <dt>The recipe is written for</dt>
+              <dd>
+                {shape === 'unknown'
+                  ? 'Not stated, so we’ll assume one 20cm round tin'
+                  : recipeTinSummary(shape, size, count)}
+              </dd>
+            </div>
+          </dl>
+          {!editingTin && (
+            <button type="button" className="link-button" onClick={() => setEditingTin(true)}>
+              Change the recipe’s tin
+            </button>
+          )}
+          {editingTin && (
+          <>
+          <p className="hint">We need the tin the original recipe uses to scale it down to yours.</p>
           <Choice<ShapeChoice>
             legend="Shape"
             name="source-shape"
@@ -280,6 +316,8 @@ export function CheckScreen({ recipe, onBack, onConfirm }: Props) {
               onChange={setCount}
             />
           )}
+          </>
+          )}
         </section>
 
         <Choice<EggSize | 'unknown'>
@@ -297,40 +335,33 @@ export function CheckScreen({ recipe, onBack, onConfirm }: Props) {
         />
 
         <section aria-labelledby={`${id}-oven`}>
-          <h2 id={`${id}-oven`}>The recipe’s oven settings</h2>
-          <p className="hint">We use these to work out your air fryer temperature and time.</p>
+          <h2 id={`${id}-oven`}>Air fryer settings</h2>
+          <p className="hint">We take 20°C off the fan oven temperature and 10 minutes off the baking time.</p>
           <SizeField
             id={`${id}-temp`}
-            label="Oven temperature"
-            hint={recipe.ovenTemperatureC === null ? 'The recipe didn’t say. Use the temperature you’d normally bake it at.' : undefined}
+            label="Air fryer temperature"
+            hint={
+              fanC === null
+                ? 'The recipe didn’t give a temperature. Enter its fan oven temperature minus 20°C.'
+                : `The recipe says ${fanC}°C fan, so we suggest ${suggestTemperatureC(fanC)}°C.`
+            }
             unit="°C"
-            value={ovenTemp}
-            error={errors.ovenTemp}
-            onChange={setOvenTemp}
-          />
-          <Choice<'conventional' | 'fan'>
-            legend="Is that for a fan oven?"
-            name="oven-type"
-            inline
-            value={ovenType}
-            onChange={setOvenType}
-            options={[
-              { value: 'conventional', label: 'No, conventional' },
-              { value: 'fan', label: 'Yes, fan' },
-            ]}
+            value={fryerTemp}
+            error={errors.fryerTemp}
+            onChange={setFryerTemp}
           />
           <SizeField
             id={`${id}-time`}
-            label="Baking time"
+            label="Air fryer time"
             hint={
-              recipe.bakeMinutes === null
-                ? 'The recipe didn’t say. Use the longest time you’d normally bake it for.'
-                : 'If the recipe gives a range, use the longest time.'
+              recipeMinutes === null
+                ? 'The recipe didn’t give a time. Enter its baking time minus 10 minutes.'
+                : `The recipe says ${recipeMinutes} minutes, so we suggest ${suggestMinutes(recipeMinutes)}.`
             }
             unit="minutes"
-            value={bakeTime}
-            error={errors.bakeTime}
-            onChange={setBakeTime}
+            value={fryerTime}
+            error={errors.fryerTime}
+            onChange={setFryerTime}
           />
         </section>
 
@@ -345,6 +376,18 @@ export function CheckScreen({ recipe, onBack, onConfirm }: Props) {
       </form>
     </>
   );
+}
+
+function recipeTinSummary(shape: Tin['shape'], size: Record<'diameter' | 'side' | 'length' | 'width', string>, count: string): string {
+  const n = (v: string) => parseMeasurement(v) ?? 0;
+  const tin: Tin =
+    shape === 'round'
+      ? { shape, diameterCm: n(size.diameter) }
+      : shape === 'square'
+        ? { shape, sideCm: n(size.side) }
+        : { shape, lengthCm: n(size.length), widthCm: n(size.width) };
+  const tins = parseMeasurement(count) ?? 1;
+  return tins > 1 ? `${tins} × ${describeTin(tin)} tins` : `One ${describeTin(tin)} tin`;
 }
 
 function RowError({ id, message }: { id: string; message: string }) {

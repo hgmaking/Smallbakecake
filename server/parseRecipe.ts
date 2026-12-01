@@ -25,7 +25,7 @@ Units:
 
 Tins: read the tin the recipe is written for. Convert inches to cm. "count" is the number of tins (2 for a sandwich cake split between two tins). Use shape "unknown" with null sizes when no tin is given.
 
-Oven: give the conventional (non-fan) temperature in °C when stated, and set fanOven to true if only a fan temperature is given (then give that fan temperature). Convert °F and gas marks.
+Oven: give the fan oven temperature in °C. If the recipe only gives a conventional temperature, subtract 20°C to get the fan temperature. Convert °F and gas marks first. Record any conversion in "conversions".
 
 If the input isn't a baking recipe, or can't be read, set isRecipe to false and leave the lists empty.`;
 

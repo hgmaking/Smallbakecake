@@ -1,36 +1,24 @@
-import { airFryerSettings } from './airFryerSettings';
+import { checkFromMinutes, suggestMinutes, suggestTemperatureC } from './airFryerSettings';
 
-describe('airFryerSettings', () => {
-  it('follows the owner’s rules for fan temperatures', () => {
-    expect(airFryerSettings({ temperatureC: 160, fan: true, minutes: 25 })).toEqual({
-      temperatureC: 140,
-      minutes: 15,
-      checkFromMinutes: 10,
-      raisedToMinimum: false,
-    });
-    expect(airFryerSettings({ temperatureC: 140, fan: true, minutes: 60 }).temperatureC).toBe(120);
-  });
-
-  it('converts a conventional temperature to fan first', () => {
-    // 180°C conventional = 160°C fan → 140°C in the air fryer.
-    expect(airFryerSettings({ temperatureC: 180, fan: false, minutes: 25 }).temperatureC).toBe(140);
+describe('air fryer settings', () => {
+  it('always takes 20°C off the fan oven temperature', () => {
+    expect(suggestTemperatureC(160)).toBe(140);
+    expect(suggestTemperatureC(140)).toBe(120);
+    expect(suggestTemperatureC(170)).toBe(150);
   });
 
   it('rounds to the 5°C steps air fryers use', () => {
-    expect(airFryerSettings({ temperatureC: 175, fan: true, minutes: 30 }).temperatureC).toBe(155);
-    expect(airFryerSettings({ temperatureC: 172, fan: true, minutes: 30 }).temperatureC).toBe(150);
+    expect(suggestTemperatureC(172)).toBe(150);
+    expect(suggestTemperatureC(173)).toBe(155);
+  });
+
+  it('always takes 10 minutes off the baking time', () => {
+    expect(suggestMinutes(25)).toBe(15);
+    expect(suggestMinutes(60)).toBe(50);
   });
 
   it('only allows opening the drawer in the final 5 minutes', () => {
-    const s = airFryerSettings({ temperatureC: 160, fan: true, minutes: 50 });
-    expect(s.minutes - s.checkFromMinutes).toBe(5);
-  });
-
-  it('never suggests less than 10 minutes', () => {
-    expect(airFryerSettings({ temperatureC: 160, fan: true, minutes: 15 })).toMatchObject({
-      minutes: 10,
-      checkFromMinutes: 5,
-      raisedToMinimum: true,
-    });
+    expect(checkFromMinutes(15)).toBe(10);
+    expect(checkFromMinutes(50)).toBe(45);
   });
 });

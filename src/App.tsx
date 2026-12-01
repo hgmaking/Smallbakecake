@@ -42,6 +42,7 @@ export default function App() {
         {screen === 'cheesecake-airfryer' && (
           <AirFryerScreen
             stepLabel="Bonus recipe"
+            initial={airFryer}
             onBack={() => setScreen('home')}
             onContinue={(chosen) => {
               setAirFryer(chosen);
@@ -58,6 +59,7 @@ export default function App() {
         )}
         {screen === 'airfryer' && (
           <AirFryerScreen
+            initial={airFryer}
             onBack={() => setScreen('home')}
             onContinue={(chosen) => {
               setAirFryer(chosen);
@@ -68,6 +70,7 @@ export default function App() {
         {screen === 'tin' && airFryer && (
           <TinScreen
             airFryer={airFryer}
+            initial={tin}
             onBack={() => setScreen('airfryer')}
             onContinue={(chosen) => {
               setTin(chosen);
@@ -84,9 +87,10 @@ export default function App() {
             }}
           />
         )}
-        {screen === 'check' && parsed && (
+        {screen === 'check' && parsed && tin && (
           <CheckScreen
             recipe={parsed}
+            tin={tin}
             onBack={() => setScreen('recipe')}
             onConfirm={(recipe) => {
               setChecked(recipe);

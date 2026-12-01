@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { airFryerSettings, DONE_WHEN } from '../baking/airFryerSettings';
+import { checkFromMinutes, DONE_WHEN } from '../baking/airFryerSettings';
 import { CardActions, CardNotes } from '../components/CardActions';
 import { Choice } from '../components/Choice';
 import { ScreenHeading } from '../components/ScreenHeading';
@@ -32,7 +32,9 @@ export function ScaledScreen({ airFryer, tin, recipe, onBack, onStartAgain }: Pr
     bakerEggSize: bakerEggSize === 'any' ? undefined : bakerEggSize,
     targetTin: tin.tin,
   });
-  const settings = airFryerSettings(recipe.oven);
+  const settings = recipe.airFryer;
+  const checkFrom = checkFromMinutes(settings.minutes);
+  const { fanTemperatureC, minutes: recipeMinutes } = recipe.recipeOven;
   const title = recipe.title || 'Your small bake';
   const fryerName = airFryer.label === 'Your air fryer' ? 'your air fryer' : `your ${airFryer.label}`;
 
@@ -106,7 +108,7 @@ export function ScaledScreen({ airFryer, tin, recipe, onBack, onStartAgain }: Pr
               Bake for <strong>{settings.minutes} minutes</strong>.
             </li>
             <li>
-              Keep the drawer closed until <strong>{settings.checkFromMinutes} minutes</strong>, then check it.
+              Keep the drawer closed until <strong>{checkFrom} minutes</strong>, then check it.
               Opening it earlier lets the heat out and the cake can sink.
             </li>
           </ol>
@@ -115,13 +117,12 @@ export function ScaledScreen({ airFryer, tin, recipe, onBack, onStartAgain }: Pr
             <p>{DONE_WHEN}</p>
             <p className="hint">If it isn’t, give it 2 more minutes and check again.</p>
           </div>
-          {settings.raisedToMinimum && (
-            <p className="hint">Your recipe’s time was very short, so we’ve suggested at least 10 minutes.</p>
+          {fanTemperatureC !== null && recipeMinutes !== null && (
+            <p className="hint">
+              Your recipe says {fanTemperatureC}°C fan for {recipeMinutes} minutes. In the air fryer that’s 20°C cooler and
+              10 minutes shorter.
+            </p>
           )}
-          <p className="hint">
-            From your recipe’s {recipe.oven.temperatureC}°C {recipe.oven.fan ? 'fan' : 'conventional'} oven setting and{' '}
-            {recipe.oven.minutes} minutes.
-          </p>
         </section>
 
         {recipe.method.length > 0 && (

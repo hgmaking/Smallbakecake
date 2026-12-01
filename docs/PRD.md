@@ -1,6 +1,6 @@
 # PRD: Small Bake (working title)
 
-Status: **Agreed** — 2026-12-01
+Status: **Agreed** — 2026-12-01 · Updated 2026-12-01 after the owner's first test of the app
 
 ## Problem
 
@@ -23,9 +23,12 @@ The right amount of batter for your tin, a starting time and temperature, one cl
 1. **Air fryer.** Look up your model, or photograph the drawer with an A4 sheet or a face-down bank card in shot, or enter the measurements. Result: usable width, length and height (floor to element), with a confidence level. Allow about 1cm of clearance around the tin.
 2. **Tin.** "I have a tin" (enter the size in cm or inches, or photograph it with a reference object) or "I need a tin".
 3. **If buying.** Recommended shape and size (for example "15cm / 6in round, at least 7cm deep"), with search links to Amazon, John Lewis, Robert Dyas, Lakeland and ProCook. No affiliate links.
-4. **Recipe.** Paste text, a link, or a photo. The AI pulls out the ingredients and the original tin size, then the user **checks and corrects** them before anything is scaled. If no tin size is found, ask the user, defaulting to 20cm.
+4. **Recipe.** Paste text, a link, or a photo. The AI pulls out the ingredients, the original tin size, the fan oven temperature and the baking time. The user then **checks and corrects** them before anything is scaled. The check screen:
+   - shows the baker's own tin from step 2 as a summary; it is never asked for again
+   - shows the recipe's tin as a summary, editable only if it's wrong; if no tin size is found, it assumes one 20cm round tin
+   - **suggests the air fryer temperature and time automatically** (see Air fryer rules), which the baker can adjust
 5. **Optional: egg size** (medium, large or XL).
-6. **Recipe card.** Scaled ingredients with whole eggs, starting time and temperature, a check point, signs it's done, and a notes area.
+6. **Recipe card.** Scaled ingredients with whole eggs, the air fryer temperature and time, when the drawer may first be opened, signs it's done, the recipe's own method, and a notes area.
 7. **Use the card.** The screen stays on (Wake Lock). Save the card as an image or print it.
 8. **Bonus card.** "Small Basque cheesecake (15cm)", a fixed recipe written and tested by the product owner, inspired by Ravneet Gill's recipe in The Guardian (linked). It is not scaled to other tins in the first release. Before showing it, the app checks that the drawer has enough height. See [recipes/basque-cheesecake.md](recipes/basque-cheesecake.md).
 
@@ -36,6 +39,19 @@ The right amount of batter for your tin, a starting time and temperature, one cl
 - If the batter ends up more than about 15% off the ideal amount for the tin, suggest a different egg size or tin.
 - Show kitchen-friendly amounts: spoon measures rounded to ⅛, ¼ or ½ tsp, and grams rounded sensibly.
 - **Sponge and loaf cakes only** in the first release.
+
+## Air fryer rules
+
+Set by the product owner from their own bakes:
+
+- **Temperature:** always the recipe's **fan** oven temperature minus 20°C (160°C → 140°C, 140°C → 120°C), rounded to 5°C. If a recipe only gives a conventional temperature, it is first converted to fan by subtracting 20°C.
+- **Time:** always the recipe's baking time minus 10 minutes. Where a range is given, the longest time is used.
+- **Opening the drawer:** only in the final 5 minutes.
+- These are suggested automatically on the check screen and can be adjusted before the card is made. The cheesecake card uses its own tested settings (200°C, 35–40 minutes).
+
+## Remembering answers
+
+Within a visit, the app remembers the air fryer and tin. Going back shows the earlier answers already filled in. Nothing is stored once the page is closed, in line with "no accounts and no storage".
 
 ## Requirements that aren't features
 
@@ -50,7 +66,7 @@ Accounts and storage; fruit cake, bread, cookies and pastry (apart from the bonu
 
 ## Assumptions we can't yet prove
 
-1. **Biggest risk:** the owner's air fryer rules work across brands. The rules, from the owner's own bakes: set the air fryer 20°C below the recipe's fan oven temperature (160°C → 140°C, 140°C → 120°C; conventional temperatures are taken as 20°C above fan), bake for 10 minutes less than the recipe, and only open the drawer in the final 5 minutes. The cheesecake card uses its own tested settings (200°C, 35–40 minutes).
+1. **Biggest risk:** the owner's air fryer rules (see Air fryer rules) work across air fryer brands, not just the Ninja Double Stack Pro.
 2. Photo measurement with a reference object is accurate to about 1cm.
 3. We can build and keep up a list of internal drawer sizes for about 20–30 popular UK models.
 4. The AI can reliably pull ingredients from links (some sites are paywalled or block access) and from cookbook photos.

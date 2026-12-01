@@ -697,3 +697,7 @@ input:disabled {
     break-inside: avoid;
   }
 }
+
+.summary + .link-button {
+  margin-bottom: 28px;
+}

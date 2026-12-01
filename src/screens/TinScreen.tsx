@@ -15,6 +15,8 @@ export interface ChosenTin {
 
 interface Props {
   airFryer: ChosenAirFryer;
+  /** The baker's earlier answer, so going back doesn't lose it. */
+  initial?: ChosenTin | null;
   onBack: () => void;
   onContinue: (tin: ChosenTin) => void;
 }
@@ -33,14 +35,17 @@ const FIELDS: Record<Shape, { key: Field; label: string; hint?: string }[]> = {
 };
 const DEPTH_FIELD = { key: 'depth' as const, label: 'Depth', hint: 'Inside, from the base to the rim.' };
 
-export function TinScreen({ airFryer, onBack, onContinue }: Props) {
+export function TinScreen({ airFryer, initial, onBack, onContinue }: Props) {
   const { drawer } = airFryer;
-  const [situation, setSituation] = useState<Situation | null>(null);
-  const [shape, setShape] = useState<Shape | null>(null);
+  const owned = initial?.owned ? initial.tin : null;
+  const [situation, setSituation] = useState<Situation | null>(initial ? (initial.owned ? 'have' : 'need') : null);
+  const [shape, setShape] = useState<Shape | null>(owned?.shape ?? null);
   const [unit, setUnit] = useState<LengthUnit>('cm');
-  const [values, setValues] = useState<Partial<Record<Field, string>>>({});
+  const [values, setValues] = useState<Partial<Record<Field, string>>>(() => (owned ? tinValues(owned) : {}));
   const [errors, setErrors] = useState<Partial<Record<Field | 'situation' | 'shape', string | null>>>({});
-  const [checked, setChecked] = useState<{ tin: Tin; fit: FitResult } | null>(null);
+  const [checked, setChecked] = useState<{ tin: Tin; fit: FitResult } | null>(() =>
+    owned ? { tin: owned, fit: checkFit(owned, drawer) } : null,
+  );
   const formRef = useRef<HTMLFormElement>(null);
   const recommendations = recommendTins(drawer);
 
@@ -186,6 +191,19 @@ export function TinScreen({ airFryer, onBack, onContinue }: Props) {
       </form>
     </>
   );
+}
+
+/** Fills the form from a tin chosen earlier. */
+function tinValues(tin: Tin): Partial<Record<Field, string>> {
+  const depth = tin.depthCm !== undefined ? { depth: formatCm(tin.depthCm) } : {};
+  switch (tin.shape) {
+    case 'round':
+      return { diameter: formatCm(tin.diameterCm), ...depth };
+    case 'square':
+      return { side: formatCm(tin.sideCm), ...depth };
+    case 'rectangle':
+      return { length: formatCm(tin.lengthCm), width: formatCm(tin.widthCm), ...depth };
+  }
 }
 
 function FitMessage({ tin, fit }: { tin: Tin; fit: FitResult }) {

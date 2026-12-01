@@ -3,16 +3,20 @@ import { AIR_FRYER_MODELS, type Drawer } from '../airfryer';
 import { Choice } from '../components/Choice';
 import { MeasureInput } from '../components/MeasureInput';
 import { ScreenHeading } from '../components/ScreenHeading';
-import { parseMeasurement, toCm, validateLength, type LengthUnit } from '../components/units';
+import { formatCm, parseMeasurement, toCm, validateLength, type LengthUnit } from '../components/units';
 
 export interface ChosenAirFryer {
   label: string;
   drawer: Drawer;
+  /** Set when the baker picked a model from the list. */
+  modelId?: string;
 }
 
 interface Props {
   /** Shown above the heading, e.g. "Step 1 of 4". */
   stepLabel?: string;
+  /** The baker's earlier answer, so going back doesn't lose it. */
+  initial?: ChosenAirFryer | null;
   onBack: () => void;
   onContinue: (airFryer: ChosenAirFryer) => void;
 }
@@ -30,11 +34,19 @@ const DIMENSIONS: { key: Dimension; label: string; hint: string }[] = [
   },
 ];
 
-export function AirFryerScreen({ stepLabel = 'Step 1 of 4', onBack, onContinue }: Props) {
-  const [method, setMethod] = useState<Method | null>(null);
-  const [modelId, setModelId] = useState<string | null>(null);
+export function AirFryerScreen({ stepLabel = 'Step 1 of 4', initial, onBack, onContinue }: Props) {
+  const [method, setMethod] = useState<Method | null>(initial ? (initial.modelId ? 'model' : 'measure') : null);
+  const [modelId, setModelId] = useState<string | null>(initial?.modelId ?? null);
   const [unit, setUnit] = useState<LengthUnit>('cm');
-  const [values, setValues] = useState<Record<Dimension, string>>({ width: '', length: '', height: '' });
+  const [values, setValues] = useState<Record<Dimension, string>>(() =>
+    initial && !initial.modelId
+      ? {
+          width: formatCm(initial.drawer.widthCm),
+          length: formatCm(initial.drawer.lengthCm),
+          height: formatCm(initial.drawer.heightCm),
+        }
+      : { width: '', length: '', height: '' },
+  );
   const [errors, setErrors] = useState<Partial<Record<Dimension | 'method' | 'model', string | null>>>({});
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -55,7 +67,7 @@ export function AirFryerScreen({ stepLabel = 'Step 1 of 4', onBack, onContinue }
     }
     if (method === 'model') {
       const model = AIR_FRYER_MODELS.find((m) => m.id === modelId)!;
-      onContinue({ label: `${model.brand} ${model.name}`, drawer: model.drawer });
+      onContinue({ label: `${model.brand} ${model.name}`, drawer: model.drawer, modelId: model.id });
     } else {
       const cm = (d: Dimension) => toCm(parseMeasurement(values[d])!, unit);
       onContinue({
