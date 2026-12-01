@@ -51,12 +51,12 @@ Everything else is the same: scaling rules, air fryer rules, tin fitting, the re
 Pasting the whole list replaces copying each amount and ingredient into separate boxes. The splitting is done by simple rules in the browser, so it stays free, private and instant, and works offline.
 
 - **One ingredient per line.** Blank lines, bullets (•, -, *), numbering and checkboxes are ignored.
-- **Amounts:** whole numbers, decimals (1.5), fractions (½, 1/2, 1 1/2), and ranges (2–3, using the first number and noting the range on the row).
+- **Amounts:** whole numbers, decimals (1.5), fractions (½, 1/2, 1 1/2), and ranges (2–3, using the first number).
 - **Units:** g, kg, oz, lb, ml, l, fl oz, tsp, tbsp, cup, and their long forms and plurals, with or without a space ("225g", "8 oz"). Two amounts on one line, such as "225g (8oz)", use the first.
 - **Eggs:** "3 large eggs" or "3 eggs, beaten" becomes 3 eggs, with the size used to fill in the egg size if it isn't set.
 - **Ingredient name:** the rest of the line, with preparation notes after a comma kept as a note ("butter, softened").
 - **No amount:** lines like "pinch of salt" or "zest of 1 lemon" are kept as ingredients with no amount, scaled by eye, as in the full app.
-- **Headings:** lines ending in a colon, such as "For the icing:", start a group shown on the card.
+- **Headings:** lines ending in a colon, such as "For the icing:", and "For the …" lines with no amount are skipped. Showing them as groups on the card is a possible later step.
 - **Anything it can't read** is kept as its own row, highlighted on the check screen so the baker can fix or remove it. Nothing is dropped silently.
 - Rows come out in the same shape the AI returns in the full app, so they go through the same check screen and scaling, and unit conversions are listed the same way, so the card looks the same.
 
